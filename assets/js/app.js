@@ -1,0 +1,81 @@
+/* Klassik Neo – kleine Helfer ohne Abhängigkeiten */
+(function () {
+  'use strict';
+  var root = document.documentElement;
+
+  // Hell/Dunkel umschalten (Cookie, damit der Server die richtige Farbe sofort ausliefert)
+  document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      document.cookie = 'theme=' + next + ';path=/;max-age=31536000;SameSite=Lax';
+    });
+  });
+
+  // Kategorien ein-/ausklappen, Zustand merken
+  var collapsed = {};
+  try { collapsed = JSON.parse(localStorage.getItem('kn-collapsed') || '{}'); } catch (e) {}
+  document.querySelectorAll('[data-collapsible]').forEach(function (sec) {
+    var btn = sec.querySelector('[data-collapse]');
+    if (!btn) return;
+    var key = sec.id;
+    var apply = function (state) {
+      if (state) sec.setAttribute('data-collapsed', ''); else sec.removeAttribute('data-collapsed');
+      btn.setAttribute('aria-expanded', state ? 'false' : 'true');
+    };
+    apply(!!collapsed[key]);
+    btn.addEventListener('click', function () {
+      collapsed[key] = !collapsed[key];
+      apply(collapsed[key]);
+      try { localStorage.setItem('kn-collapsed', JSON.stringify(collapsed)); } catch (e) {}
+    });
+  });
+
+  // Sicherheitsabfrage vor Löschen o. Ä.
+  document.addEventListener('submit', function (ev) {
+    var form = ev.target;
+    var msg = form.getAttribute('data-confirm');
+    var btn = ev.submitter;
+    if (btn && btn.getAttribute('data-confirm-btn')) msg = btn.getAttribute('data-confirm-btn');
+    if (msg && !window.confirm(msg)) ev.preventDefault();
+  });
+
+  // „Alle auswählen“
+  document.querySelectorAll('[data-check-all]').forEach(function (all) {
+    all.addEventListener('change', function () {
+      var form = all.closest('form');
+      form.querySelectorAll('input[name="ids[]"]').forEach(function (c) { c.checked = all.checked; });
+    });
+  });
+
+  // BBCode-Werkzeugleiste
+  document.querySelectorAll('.editor').forEach(function (ed) {
+    var ta = ed.querySelector('textarea');
+    ed.querySelectorAll('[data-bb]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var tag = b.getAttribute('data-bb');
+        var s = ta.selectionStart, e = ta.selectionEnd, sel = ta.value.slice(s, e);
+        var open = '[' + tag + ']', close = '[/' + tag + ']';
+        if (tag === 'url' && sel && !/^https?:\/\//.test(sel)) {
+          var href = window.prompt('Adresse des Links (https://…)', 'https://');
+          if (!href) return;
+          open = '[url=' + href + ']';
+        }
+        ta.setRangeText(open + sel + close, s, e, 'end');
+        if (!sel) ta.selectionStart = ta.selectionEnd = s + open.length;
+        ta.focus();
+      });
+    });
+    // Strg/Cmd + Enter sendet
+    ta.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey) && ta.form) ta.form.requestSubmit();
+    });
+  });
+
+  // Offene Menüs bei Klick außerhalb schließen
+  document.addEventListener('click', function (ev) {
+    document.querySelectorAll('details.usermenu[open], details.dropdown[open]').forEach(function (d) {
+      if (!d.contains(ev.target)) d.removeAttribute('open');
+    });
+  });
+})();

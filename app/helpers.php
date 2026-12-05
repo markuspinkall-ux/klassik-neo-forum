@@ -1,0 +1,139 @@
+<?php
+declare(strict_types=1);
+
+function e(?string $s): string
+{
+    return htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+/** Baut eine URL zum Front-Controller: url('thread', ['id' => 3]) => index.php?p=thread&id=3 */
+function url(string $page = 'home', array $params = []): string
+{
+    $params = array_merge($page === 'home' ? [] : ['p' => $page], $params);
+    return 'index.php' . ($params ? '?' . http_build_query($params) : '');
+}
+
+function redirect(string $to): never
+{
+    header('Location: ' . $to);
+    exit;
+}
+
+function flash(string $type, string $msg): void
+{
+    $_SESSION['flash'][] = ['type' => $type, 'msg' => $msg];
+}
+
+function take_flashes(): array
+{
+    $f = $_SESSION['flash'] ?? [];
+    unset($_SESSION['flash']);
+    return $f;
+}
+
+function csrf_token(): string
+{
+    if (empty($_SESSION['csrf'])) {
+        $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf'];
+}
+
+function csrf_field(): string
+{
+    return '<input type="hidden" name="_csrf" value="' . e(csrf_token()) . '">';
+}
+
+function require_post(): void
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !hash_equals(csrf_token(), (string)($_POST['_csrf'] ?? ''))) {
+        http_response_code(400);
+        exit('Ungültige Anfrage (CSRF-Prüfung fehlgeschlagen). Bitte Seite neu laden.');
+    }
+}
+
+function is_post(): bool
+{
+    return $_SERVER['REQUEST_METHOD'] === 'POST';
+}
+
+function input(string $key, string $default = ''): string
+{
+    $v = $_POST[$key] ?? $_GET[$key] ?? $default;
+    return is_string($v) ? trim($v) : $default;
+}
+
+function input_int(string $key, int $default = 0): int
+{
+    $v = $_POST[$key] ?? $_GET[$key] ?? null;
+    return is_numeric($v) ? (int)$v : $default;
+}
+
+function view(string $name, array $data = [], string $layout = 'layout'): void
+{
+    extract($data, EXTR_SKIP);
+    ob_start();
+    require APP_ROOT . '/app/views/' . $name . '.php';
+    $content = ob_get_clean();
+    require APP_ROOT . '/app/views/' . $layout . '.php';
+}
+
+function not_found(string $msg = 'Diese Seite gibt es nicht.'): never
+{
+    http_response_code(404);
+    view('message', ['title' => 'Nicht gefunden', 'message' => $msg]);
+    exit;
+}
+
+function forbidden(string $msg = 'Dafür fehlen dir die Rechte.'): never
+{
+    http_response_code(403);
+    view('message', ['title' => 'Kein Zugriff', 'message' => $msg]);
+    exit;
+}
+
+function fmt_date(?string $dt): string
+{
+    if (!$dt) {
+        return '';
+    }
+    $t = strtotime($dt);
+    $time = date('H:i', $t);
+    if (date('Y-m-d', $t) === date('Y-m-d')) {
+        return 'Heute, ' . $time;
+    }
+    if (date('Y-m-d', $t) === date('Y-m-d', strtotime('-1 day'))) {
+        return 'Gestern, ' . $time;
+    }
+    return date('d.m.Y, H:i', $t);
+}
+
+function fmt_num(int|string|null $n): string
+{
+    return number_format((int)$n, 0, ',', '.');
+}
+
+function initials(string $name): string
+{
+    $clean = preg_replace('/[^\p{L}\p{N}]/u', '', $name) ?: $name;
+    return mb_strtoupper(mb_substr($clean, 0, 2));
+}
+
+/** Gleichbleibende Avatarfarbe pro Benutzername (Graustufen-Theme mit dezenten Tönen). */
+function avatar_color(string $name): string
+{
+    $palette = ['#3F3F46', '#52525B', '#27272A', '#44403C', '#334155', '#3B3B3B'];
+    return $palette[crc32($name) % count($palette)];
+}
+
+function paginate(int $total, int $perPage, int $page): array
+{
+    $pages = max(1, (int)ceil($total / $perPage));
+    $page = min(max(1, $page), $pages);
+    return ['page' => $page, 'pages' => $pages, 'offset' => ($page - 1) * $perPage, 'per' => $perPage];
+}
+
+function client_ip(): string
+{
+    return substr((string)($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45);
+}

@@ -1,0 +1,22 @@
+<div class="page-head"><div><?= crumbs([['title' => 'Mitglieder', 'url' => url('members')], ['title' => $user['username']]]) ?></div></div>
+<div class="profile-grid">
+  <section class="card profile-card">
+    <?= avatar($user['username'], 'xl') ?>
+    <h1 style="<?= $user['name_color'] ? 'color:' . e($user['name_color']) : '' ?>"><?= e($user['username']) ?></h1>
+    <?= rank_badge($user) ?>
+    <dl class="postbit-stats">
+      <div><dt>Beiträge</dt><dd><?= fmt_num($user['post_count']) ?></dd></div>
+      <div><dt>Dabei seit</dt><dd><?= date('d.m.Y', strtotime($user['created_at'])) ?></dd></div>
+      <div><dt>Gruppe</dt><dd><?= e($user['group_title']) ?></dd></div>
+      <div><dt>Zuletzt aktiv</dt><dd><?= $user['last_active_at'] ? fmt_date($user['last_active_at']) : '–' ?></dd></div>
+    </dl>
+    <?php if (is_admin()): ?><a class="btn btn-sm" href="<?= url('acp', ['s' => 'user', 'id' => $user['id']]) ?>">Im ACP bearbeiten</a><?php endif; ?>
+  </section>
+  <section class="card">
+    <div class="card-band"><h2>Letzte Aktivität</h2></div>
+    <ul class="list">
+      <?php foreach ($recent as $r): ?><li><a href="<?= url('thread', ['id' => $r['id']]) ?>"><?= e($r['title']) ?></a><span class="muted small"><?= fmt_date($r['created_at']) ?></span></li><?php endforeach; ?>
+      <?php if (!$recent): ?><li class="muted">Noch keine Beiträge.</li><?php endif; ?>
+    </ul>
+  </section>
+</div>
