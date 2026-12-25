@@ -23,6 +23,17 @@ $nav = ['home' => 'Forum', 'newposts' => 'Neue Beiträge', 'members' => 'Mitglie
 <script src="assets/js/app.js?v=<?= APP_VERSION ?>" defer></script>
 </head>
 <body>
+<div class="framed-note" hidden>Das Forum ist hier in eine andere Seite eingebettet – so kann sich der Browser keine Anmeldung merken.
+  <a href="<?= e((($_SERVER['HTTPS'] ?? '') === 'on' ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? '') . ($_SERVER['REQUEST_URI'] ?? '')) ?>" target="_top">Forum direkt öffnen</a></div>
+<script>
+/* In einer fremden Seite eingebettet (z. B. Domain-Weiterleitung mit „Maskierung“/Frame)? Dann gelten
+   Cookies als Drittanbieter-Cookies und keine Anmeldung hält. Hinweis zeigen und – wo der Browser es
+   erlaubt – das Forum gleich direkt öffnen. */
+if (window.top !== window.self) {
+  document.currentScript.previousElementSibling.hidden = false;
+  try { window.top.location.href = window.location.href; } catch (e) { /* Browser verbietet es – Hinweis bleibt */ }
+}
+</script>
 <a class="skip" href="#main">Zum Inhalt springen</a>
 <header class="topbar">
   <div class="wrap topbar-inner">

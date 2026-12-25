@@ -113,20 +113,7 @@ function require_post(bool $gast = false): void
         } else {
             $grund = 'Die Seite war zu lange offen oder wurde aus dem Zwischenspeicher geladen.';
         }
-        $technik = sprintf('Methode %s · Cookies: %s · von: %s · Fetch-Site: %s · Storage-Access: ' . ($_SERVER['HTTP_SEC_FETCH_STORAGE_ACCESS'] ?? '–') . ' · Mode: ' . ($_SERVER['HTTP_SEC_FETCH_MODE'] ?? '–') . ' · an: %s',
-            $_SERVER['REQUEST_METHOD'] ?? '?', implode(', ', array_keys($_COOKIE)) ?: 'keine',
-            $_SERVER['HTTP_ORIGIN'] ?? ($_SERVER['HTTP_REFERER'] ?? '–'), $_SERVER['HTTP_SEC_FETCH_SITE'] ?? '–',
-            ($_SERVER['HTTP_HOST'] ?? '') . ($_SERVER['REQUEST_URI'] ?? ''));
-        $koepfe = [];
-        foreach ($_SERVER as $k => $v) {
-            if (str_starts_with($k, 'HTTP_')) {
-                $koepfe[] = strtolower(str_replace('_', '-', substr($k, 5))) . ($k === 'HTTP_COOKIE' ? '(' . strlen((string)$v) . ')' : '');
-            }
-        }
-        $technik .= ' · Protokoll: ' . ($_SERVER['SERVER_PROTOCOL'] ?? '?') . ' · Köpfe: ' . implode(' ', $koepfe)
-            . ' · Felder: ' . implode(', ', array_keys($_POST)) . ' · PHP ' . PHP_VERSION . ' · ' . ($_SERVER['SERVER_SOFTWARE'] ?? '');
-        header('Content-Type: text/plain; charset=utf-8');
-        exit('Ungültige Anfrage (CSRF-Prüfung fehlgeschlagen). ' . $grund . " Bitte Seite neu laden.\n\n(Für die Fehlersuche: " . $technik . ')');
+        exit('Ungültige Anfrage (CSRF-Prüfung fehlgeschlagen). ' . $grund . ' Bitte Seite neu laden.');
     }
 }
 
@@ -216,48 +203,3 @@ function client_ip(): string
     return substr((string)($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45);
 }
 
-
-/* ---------- Fehlersuche Anmeldung: kurzes Protokoll (ohne Passwörter, nur Namen und Kürzel) ---------- */
-function anmelde_log_datei(): string
-{
-    $d = APP_ROOT . '/app/storage';
-    if (!is_dir($d)) {
-        @mkdir($d, 0700, true);
-    }
-    return (is_dir($d) && is_writable($d) ? $d : sys_get_temp_dir()) . '/kn-anmelde-log.json';
-}
-
-function anmelde_log(string $was): void
-{
-    $f = anmelde_log_datei();
-    $log = json_decode((string)@file_get_contents($f), true);
-    if (!is_array($log)) {
-        $log = [];
-    }
-    $sid = (string)($_COOKIE[session_name()] ?? '');
-    $log[] = [
-        'zeit' => date('H:i:s'),
-        'was' => $was,
-        'anfrage' => ($_SERVER['REQUEST_METHOD'] ?? '?') . ' ' . ($_SERVER['REQUEST_URI'] ?? ''),
-        'cookies' => implode(', ', array_keys($_COOKIE)) ?: 'keine',
-        'sitzung_vom_browser' => $sid !== '' ? substr($sid, 0, 6) . '…' : '–',
-        'sitzung_jetzt' => session_id() !== '' ? substr(session_id(), 0, 6) . '…' : '–',
-        'angemeldet' => !empty($_SESSION['uid']) ? 'ja' : 'nein',
-        'fetch' => ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '–') . ' / ' . ($_SERVER['HTTP_SEC_FETCH_MODE'] ?? '–') . ' / storage-access: ' . ($_SERVER['HTTP_SEC_FETCH_STORAGE_ACCESS'] ?? '–'),
-        'browser' => substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), -40),
-    ];
-    $log = array_slice($log, -40);
-    @file_put_contents($f, json_encode($log, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX);
-}
-
-/** Nach einem Anmeldeversuch zehn Minuten lang jeden Aufruf mitschreiben. */
-function anmelde_log_aktiv(): bool
-{
-    $f = anmelde_log_datei() . '.bis';
-    return is_file($f) && (int)@file_get_contents($f) > time();
-}
-
-function anmelde_log_starten(): void
-{
-    @file_put_contents(anmelde_log_datei() . '.bis', (string)(time() + 600));
-}
