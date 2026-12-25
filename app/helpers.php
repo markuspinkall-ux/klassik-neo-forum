@@ -79,6 +79,14 @@ function require_post(): void
             $_SERVER['REQUEST_METHOD'] ?? '?', implode(', ', array_keys($_COOKIE)) ?: 'keine',
             $_SERVER['HTTP_ORIGIN'] ?? ($_SERVER['HTTP_REFERER'] ?? '–'), $_SERVER['HTTP_SEC_FETCH_SITE'] ?? '–',
             ($_SERVER['HTTP_HOST'] ?? '') . ($_SERVER['REQUEST_URI'] ?? ''));
+        $koepfe = [];
+        foreach ($_SERVER as $k => $v) {
+            if (str_starts_with($k, 'HTTP_')) {
+                $koepfe[] = strtolower(str_replace('_', '-', substr($k, 5))) . ($k === 'HTTP_COOKIE' ? '(' . strlen((string)$v) . ')' : '');
+            }
+        }
+        $technik .= ' · Protokoll: ' . ($_SERVER['SERVER_PROTOCOL'] ?? '?') . ' · Köpfe: ' . implode(' ', $koepfe)
+            . ' · Felder: ' . implode(', ', array_keys($_POST)) . ' · PHP ' . PHP_VERSION . ' · ' . ($_SERVER['SERVER_SOFTWARE'] ?? '');
         header('Content-Type: text/plain; charset=utf-8');
         exit('Ungültige Anfrage (CSRF-Prüfung fehlgeschlagen). ' . $grund . " Bitte Seite neu laden.\n\n(Für die Fehlersuche: " . $technik . ')');
     }
