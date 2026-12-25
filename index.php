@@ -28,7 +28,13 @@ $routes = [
     'acp' => 'page_acp',
     'sitzungstest' => 'page_session_test',
     'login-test' => 'page_session_test',
+    'layouttest' => 'page_layout_test',
 ];
+
+function page_layout_test(): void
+{
+    view('layouttest', ['title' => 'Test 6']);
+}
 
 /** Hilfe bei Anmeldeproblemen: zeigt, ob Sitzung und Cookie ankommen (keine Geheimnisse, nur Namen). */
 function page_session_test(): void
