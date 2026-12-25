@@ -26,7 +26,29 @@ $routes = [
     'activate' => 'page_activate',
     'settings' => 'page_user_settings',
     'acp' => 'page_acp',
+    'sitzungstest' => 'page_session_test',
 ];
+
+/** Hilfe bei Anmeldeproblemen: zeigt, ob Sitzung und Cookie ankommen (keine Geheimnisse, nur Namen). */
+function page_session_test(): void
+{
+    $_SESSION['test_zaehler'] = (int)($_SESSION['test_zaehler'] ?? 0) + 1;
+    $p = session_get_cookie_params();
+    header('Content-Type: text/plain; charset=utf-8');
+    header('Cache-Control: no-store');
+    echo "Klassik Neo Forum " . APP_VERSION . " – Sitzungstest\n\n";
+    echo "Sitzung gestartet:        " . (!empty($GLOBALS['session_ok']) ? 'ja' : 'NEIN') . "\n";
+    echo "Sitzungsordner:           " . session_save_path() . (is_writable((string)session_save_path()) ? ' (beschreibbar)' : ' (NICHT beschreibbar)') . "\n";
+    echo "Aufrufe in dieser Sitzung: " . $_SESSION['test_zaehler'] . "   (nach dem Neuladen muss die Zahl steigen)\n";
+    echo "Cookie vom Browser:       " . (isset($_COOKIE[session_name()]) ? 'kommt an' : 'FEHLT') . "\n";
+    echo "Alle Cookie-Namen:        " . (implode(', ', array_keys($_COOKIE)) ?: '–') . "\n";
+    echo "Cookie-Pfad / Secure:     " . $p['path'] . " / " . ($p['secure'] ? 'ja' : 'nein') . "\n";
+    echo "HTTPS laut Server:        " . (!empty($_SERVER['HTTPS']) ? (string)$_SERVER['HTTPS'] : '–') . "\n";
+    echo "Adresse:                  " . ($_SERVER['HTTP_HOST'] ?? '?') . ($_SERVER['REQUEST_URI'] ?? '') . "\n";
+    echo "SCRIPT_NAME:              " . ($_SERVER['SCRIPT_NAME'] ?? '?') . "\n";
+    echo "Browser:                  " . ($_SERVER['HTTP_USER_AGENT'] ?? '?') . "\n";
+    echo "Schon gesendet (Kopf):    " . (headers_sent($f, $l) ? "ja – $f:$l" : 'nein') . "\n";
+}
 
 $page = (string)($_GET['p'] ?? 'home');
 $handler = $routes[$page] ?? null;
