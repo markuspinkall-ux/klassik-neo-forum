@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 const APP_ROOT = __DIR__ . '/..';
-const APP_VERSION = '0.3.2';
+const APP_VERSION = '0.3.3';
 
 $configFile = APP_ROOT . '/config.php';
 if (!is_file($configFile)) {

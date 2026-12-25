@@ -29,7 +29,24 @@ $routes = [
     'sitzungstest' => 'page_session_test',
     'login-test' => 'page_session_test',
     'layouttest' => 'page_layout_test',
+    'login-sim' => 'page_login_sim',
 ];
+
+/** Test 7: wie eine erfolgreiche Anmeldung (neue Sitzungs-ID, Weiterleitung) – ohne Benutzer. */
+function page_login_sim(): void
+{
+    if (is_post()) {
+        require_post(true);
+        anmelde_log_starten();
+        anmelde_log('Test 7 abgeschickt');
+        session_regenerate_id(true);
+        $_SESSION['sim'] = date('H:i:s');
+        anmelde_log('Test 7: neue Sitzung');
+        redirect(url('sitzungstest'));
+    }
+    echo '<!doctype html><meta charset="utf-8"><body style="font:15px system-ui;margin:32px"><form method="post" action="' . e(url('login-sim')) . '">'
+        . csrf_field() . '<button type="submit">Test 7: Anmeldung nachspielen</button></form></body>';
+}
 
 function page_layout_test(): void
 {
@@ -58,6 +75,7 @@ function page_session_test(): void
         'Inhalt (POST)' => (string)($_SERVER['CONTENT_LENGTH'] ?? '0') . ' Bytes, Felder: ' . (implode(', ', array_keys($_POST)) ?: '–'),
         'Fetch-Mode / Dest / Storage-Access' => ($_SERVER['HTTP_SEC_FETCH_MODE'] ?? '–') . ' / ' . ($_SERVER['HTTP_SEC_FETCH_DEST'] ?? '–') . ' / ' . ($_SERVER['HTTP_SEC_FETCH_STORAGE_ACCESS'] ?? '–'),
         'Test' => (string)($_POST['testart'] ?? '–'),
+        'Test 7 (Anmeldung nachgespielt um)' => (string)($_SESSION['sim'] ?? '–'),
         'Browser' => $_SERVER['HTTP_USER_AGENT'] ?? '?',
     ];
     echo '<!doctype html><meta charset="utf-8"><title>Sitzungstest</title><body style="font:15px/1.5 system-ui,sans-serif;margin:32px;max-width:900px">';
