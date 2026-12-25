@@ -66,7 +66,9 @@ function require_post(): void
     if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !hash_equals(csrf_token(), (string)($_POST['_csrf'] ?? ''))) {
         http_response_code(400);
         // Woran es liegt, gleich mit dazuschreiben – das spart beim Suchen viel Zeit
-        if (empty($_COOKIE[session_name()])) {
+        if (empty($GLOBALS['session_ok'])) {
+            $grund = 'Der Server kann keine Sitzung speichern (kein beschreibbarer Ordner für Sitzungen gefunden).';
+        } elseif (empty($_COOKIE[session_name()])) {
             $grund = 'Dein Browser hat das Sitzungs-Cookie nicht mitgeschickt (Cookies für diese Seite erlaubt?).';
         } elseif (!is_writable((string)session_save_path())) {
             $grund = 'Der Server kann die Sitzung nicht speichern (Ordner ' . session_save_path() . ' nicht beschreibbar).';
