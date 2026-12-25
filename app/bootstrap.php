@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 const APP_ROOT = __DIR__ . '/..';
-const APP_VERSION = '0.2.2';
+const APP_VERSION = '0.2.3';
 
 $configFile = APP_ROOT . '/config.php';
 if (!is_file($configFile)) {
@@ -14,25 +14,6 @@ $GLOBALS['config'] = require $configFile;
 date_default_timezone_set($GLOBALS['config']['timezone'] ?? 'Europe/Berlin');
 mb_internal_encoding('UTF-8');
 
-// Sitzungen: der Standard-Ordner von PHP ist auf manchen Servern für php-fpm nicht beschreibbar
-// (dann klappt keine Anmeldung: „CSRF-Prüfung fehlgeschlagen“). Darum ein eigener Ordner im Forum
-// (app/ ist von außen gesperrt), notfalls der temporäre Ordner.
-$sessDir = __DIR__ . '/storage/sessions';
-if (!is_dir($sessDir)) {
-    @mkdir($sessDir, 0700, true);
-}
-if (is_dir($sessDir) && is_writable($sessDir)) {
-    session_save_path($sessDir);
-    ini_set('session.gc_probability', '1');
-} elseif (!is_writable((string)session_save_path())) {
-    $tmp = rtrim(sys_get_temp_dir(), '/') . '/kn-sessions';
-    @mkdir($tmp, 0700, true);
-    if (is_writable($tmp)) {
-        session_save_path($tmp);
-    }
-}
-ini_set('session.gc_maxlifetime', '86400');
-
 session_name('kn_session');
 // Cookie nur für den Ordner des Forums (z. B. /forum/) – stört keine andere Anwendung derselben Seite
 $cookiePath = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/') . '/';
@@ -43,7 +24,32 @@ session_set_cookie_params([
     'samesite' => 'Lax',
     'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
 ]);
-session_start();
+// Sitzungen: der Standard-Ordner von PHP ist auf manchen Servern für php-fpm nicht beschreibbar –
+// dann startet keine Sitzung, der Browser bekommt kein Cookie und keine Anmeldung klappt
+// („CSRF-Prüfung fehlgeschlagen“). Darum nacheinander: eigener Ordner im Forum (app/ ist von außen
+// gesperrt), der PHP-Standard, der temporäre Ordner.
+ini_set('session.gc_maxlifetime', '86400');
+$kandidaten = [__DIR__ . '/storage/sessions', (string)session_save_path(), rtrim(sys_get_temp_dir(), '/') . '/kn-sessions'];
+$GLOBALS['session_ok'] = false;
+foreach ($kandidaten as $dir) {
+    if ($dir === '') {
+        continue;
+    }
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0700, true);
+    }
+    if (!is_dir($dir) || !is_writable($dir)) {
+        continue;
+    }
+    session_save_path($dir);
+    if (@session_start()) {
+        $GLOBALS['session_ok'] = true;
+        break;
+    }
+}
+if (!$GLOBALS['session_ok'] && session_status() !== PHP_SESSION_ACTIVE) {
+    $_SESSION = [];
+}
 
 require __DIR__ . '/helpers.php';
 require __DIR__ . '/auth.php';
