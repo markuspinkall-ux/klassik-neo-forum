@@ -113,7 +113,7 @@ function require_post(bool $gast = false): void
         } else {
             $grund = 'Die Seite war zu lange offen oder wurde aus dem Zwischenspeicher geladen.';
         }
-        $technik = sprintf('Methode %s · Cookies: %s · von: %s · Fetch-Site: %s · an: %s',
+        $technik = sprintf('Methode %s · Cookies: %s · von: %s · Fetch-Site: %s · Storage-Access: ' . ($_SERVER['HTTP_SEC_FETCH_STORAGE_ACCESS'] ?? '–') . ' · Mode: ' . ($_SERVER['HTTP_SEC_FETCH_MODE'] ?? '–') . ' · an: %s',
             $_SERVER['REQUEST_METHOD'] ?? '?', implode(', ', array_keys($_COOKIE)) ?: 'keine',
             $_SERVER['HTTP_ORIGIN'] ?? ($_SERVER['HTTP_REFERER'] ?? '–'), $_SERVER['HTTP_SEC_FETCH_SITE'] ?? '–',
             ($_SERVER['HTTP_HOST'] ?? '') . ($_SERVER['REQUEST_URI'] ?? ''));
