@@ -75,7 +75,12 @@ function require_post(): void
         } else {
             $grund = 'Die Seite war zu lange offen oder wurde aus dem Zwischenspeicher geladen.';
         }
-        exit('Ungültige Anfrage (CSRF-Prüfung fehlgeschlagen). ' . $grund . ' Bitte Seite neu laden.');
+        $technik = sprintf('Methode %s · Cookies: %s · von: %s · Fetch-Site: %s · an: %s',
+            $_SERVER['REQUEST_METHOD'] ?? '?', implode(', ', array_keys($_COOKIE)) ?: 'keine',
+            $_SERVER['HTTP_ORIGIN'] ?? ($_SERVER['HTTP_REFERER'] ?? '–'), $_SERVER['HTTP_SEC_FETCH_SITE'] ?? '–',
+            ($_SERVER['HTTP_HOST'] ?? '') . ($_SERVER['REQUEST_URI'] ?? ''));
+        header('Content-Type: text/plain; charset=utf-8');
+        exit('Ungültige Anfrage (CSRF-Prüfung fehlgeschlagen). ' . $grund . " Bitte Seite neu laden.\n\n(Für die Fehlersuche: " . $technik . ')');
     }
 }
 
