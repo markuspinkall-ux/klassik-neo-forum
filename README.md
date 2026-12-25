@@ -1,6 +1,6 @@
 # Klassik Neo Forum
 
-Eine schlanke Forensoftware im Stil klassischer vBulletin-Foren, mit zwei Designs: „Gibeon“ (Standard, passend zu Gibeon OS: Aurora-Hintergrund, Akzent Indigo, Schrift Inter) und „Klassik“ (Farbwelt „Grau & Schwarz“) – jeweils hell und dunkel umschaltbar.
+Eine schlanke Forensoftware im Stil klassischer vBulletin-Foren, im hellen Gibeon-Design (passend zu Gibeon OS: Aurora-Hintergrund, Akzent Indigo, Schrift Inter).
 Geschrieben in reinem PHP 8 mit MySQL/MariaDB, ohne Framework und ohne Composer: hochladen, Installer aufrufen, fertig.
 
 ## Funktionen
@@ -10,7 +10,8 @@ Geschrieben in reinem PHP 8 mit MySQL/MariaDB, ohne Framework und ohne Composer:
 - Themen und Antworten mit BBCode (fett, kursiv, Zitat, Code, Links, Bilder) und Werkzeugleiste
 - Zitieren, Bearbeiten, angepinnte und geschlossene Themen, Seitenblätterung
 - „Neue Beiträge“, Suche, Mitgliederliste, Profile, „Wer ist online?“
-- Hell/Dunkel-Schalter für jeden Besucher
+- Profilbilder (Avatare) für alle Mitglieder
+- Neuerungen-Bot: trägt die Neuerungen von Gibeon OS automatisch ins Forum „Ankündigungen“ ein
 
 **Registrierung & Konten**
 - Registrierung mit Sicherheitsfrage gegen Bots, optional E-Mail-Bestätigung und/oder Freischaltung durch das Team
@@ -28,7 +29,7 @@ Geschrieben in reinem PHP 8 mit MySQL/MariaDB, ohne Framework und ohne Composer:
 - Kategorien & Foren anlegen, bearbeiten, sortieren, löschen
 - Benutzerverwaltung mit Suche, Filtern und Sammelaktionen (freischalten, sperren)
 - Moderatoren, Rechte und Ränge
-- Einstellungen: Forenname, Design (Gibeon oder Klassik), Registrierung, E-Mail-Bestätigung, Freischaltung, Namenslänge, Standard-Darstellung
+- Einstellungen: Forenname, Registrierung, E-Mail-Bestätigung, Freischaltung, Namenslänge
 
 ## Voraussetzungen
 - PHP 8.1 oder neuer mit `pdo_mysql` und `mbstring`
@@ -58,7 +59,7 @@ app/auth.php           Anmeldung, Rechte, Ränge
 app/bbcode.php         Sichere BBCode-Umwandlung
 app/controllers/       forum.php, account.php, acp.php
 app/views/             Vorlagen (Forum und ACP)
-assets/css/style.css   Design mit CSS-Variablen für Hell/Dunkel
+assets/css/style.css   Grundgestaltung mit CSS-Variablen
 assets/js/app.js       Theme-Schalter, Editor, kleine Helfer
 install/schema.sql     Datenbankschema und Grunddaten
 ```

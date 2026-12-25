@@ -6,11 +6,7 @@
     <div class="card-band"><h2>Allgemein</h2></div>
     <div class="opt"><div><strong>Name des Forums</strong></div><input type="text" name="board_name" value="<?= e($v['board_name']) ?>" maxlength="80" aria-label="Name des Forums"></div>
     <div class="opt"><div><strong>Untertitel</strong><p class="muted small">Erscheint in der Fußzeile.</p></div><input type="text" name="board_description" value="<?= e($v['board_description']) ?>" maxlength="200" aria-label="Untertitel"></div>
-    <div class="opt"><div><strong>Design</strong><p class="muted small">„Gibeon“ passt zu Gibeon OS (Aurora, Indigo, Schrift Inter), „Klassik“ ist die Farbwelt Grau &amp; Schwarz.</p></div>
-      <div class="seg seg-radio"><label><input type="radio" name="design" value="gibeon"<?= $v['design'] !== 'klassik' ? ' checked' : '' ?>> Gibeon</label><label><input type="radio" name="design" value="klassik"<?= $v['design'] === 'klassik' ? ' checked' : '' ?>> Klassik</label></div></div>
     <div class="opt"><div><strong>Knopf „Zur Webseite“</strong><p class="muted small">Leer = automatisch (liegt das Forum in einem Unterordner wie /forum, führt er zur Hauptseite). Sonst eine Adresse wie https://example.org – oder „aus“.</p></div><input type="text" name="website_url" value="<?= e($v['website_url']) ?>" maxlength="200" placeholder="automatisch" aria-label="Adresse der Webseite"></div>
-    <div class="opt"><div><strong>Standard-Darstellung</strong><p class="muted small">Jeder Besucher kann über den Mond-/Sonnen-Knopf selbst umschalten.</p></div>
-      <div class="seg seg-radio"><label><input type="radio" name="default_theme" value="light"<?= $v['default_theme'] !== 'dark' ? ' checked' : '' ?>> Hell</label><label><input type="radio" name="default_theme" value="dark"<?= $v['default_theme'] === 'dark' ? ' checked' : '' ?>> Dunkel</label></div></div>
     <div class="opt"><div><strong>Themen pro Seite</strong></div><input type="number" name="threads_per_page" value="<?= (int)$v['threads_per_page'] ?>" min="5" max="100" aria-label="Themen pro Seite"></div>
     <div class="opt"><div><strong>Beiträge pro Seite</strong></div><input type="number" name="posts_per_page" value="<?= (int)$v['posts_per_page'] ?>" min="5" max="100" aria-label="Beiträge pro Seite"></div>
   </section>
@@ -21,6 +17,16 @@
     <div class="opt"><div><strong>Freischaltung neuer Konten</strong><p class="muted small">Ob das Team neue Konten zusätzlich prüfen muss.</p></div>
       <select name="approval_mode" aria-label="Freischaltung neuer Konten"><option value="auto"<?= $v['approval_mode'] === 'auto' ? ' selected' : '' ?>>Automatisch</option><option value="manual"<?= $v['approval_mode'] === 'manual' ? ' selected' : '' ?>>Manuell durch das Team</option></select></div>
     <div class="opt"><div><strong>Länge des Benutzernamens</strong></div><div class="inline-form"><input type="number" name="username_min" value="<?= (int)$v['username_min'] ?>" min="1" max="20" aria-label="Minimale Länge"> bis <input type="number" name="username_max" value="<?= (int)$v['username_max'] ?>" min="3" max="32" aria-label="Maximale Länge"> Zeichen</div></div>
+  </section>
+  <section class="card">
+    <div class="card-band"><h2>Neuerungen-Bot</h2></div>
+    <div class="opt"><div><strong>Neuerungen automatisch ankündigen</strong><p class="muted small">Holt etwa einmal pro Stunde die Neuerungen von Gibeon OS und schreibt für jeden neuen Tag ein Thema. Kommt am selben Tag etwas dazu, wird der Beitrag ergänzt.</p></div><?= $yn('news_bot') ?></div>
+    <div class="opt"><div><strong>Forum</strong></div>
+      <select name="news_bot_forum" aria-label="Forum für die Ankündigungen">
+        <?php foreach ($forums as $f): ?><option value="<?= (int)$f['id'] ?>"<?= (int)$f['id'] === $botForum ? ' selected' : '' ?>><?= e($f['cat'] . ' › ' . $f['title']) ?></option><?php endforeach; ?>
+      </select></div>
+    <div class="opt"><div><strong>Schreibt als</strong><p class="muted small">Ein bestehender Benutzername im Forum.</p></div><input type="text" name="news_bot_user" value="<?= e($v['news_bot_user']) ?>" maxlength="32" aria-label="Benutzername des Bots"></div>
+    <div class="opt"><div><strong>Letzter Lauf</strong><p class="muted small"><?= e($v['news_bot_status']) ?></p></div><button class="btn" type="submit" name="news_bot_jetzt" value="1" formnovalidate>Jetzt prüfen</button></div>
   </section>
   <div class="form-actions"><button class="btn btn-primary" type="submit">Einstellungen speichern</button></div>
 </form>
