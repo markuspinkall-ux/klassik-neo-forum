@@ -73,3 +73,6 @@ input[type="text"], input[type="email"], input[type="password"], input[type="num
   border-color: var(--line); }
 input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79,91,227,.15); }
 .footer { color: var(--muted); }
+
+.back-site { color: var(--accent); background: rgba(79,91,227,0.10); }
+.back-site:hover { background: rgba(79,91,227,0.18); }

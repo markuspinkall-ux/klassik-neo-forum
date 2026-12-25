@@ -26,6 +26,12 @@ $nav = ['home' => 'Forum', 'newposts' => 'Neue Beiträge', 'members' => 'Mitglie
 <a class="skip" href="#main">Zum Inhalt springen</a>
 <header class="topbar">
   <div class="wrap topbar-inner">
+    <?php if ($home = website_link()): ?>
+      <a class="back-site" href="<?= e($home) ?>" title="Zurück zur Webseite">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        <span>Zur Webseite</span>
+      </a>
+    <?php endif; ?>
     <a class="brand" href="<?= url() ?>">
       <span class="brand-mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/></svg></span>
       <?= e($board) ?>
