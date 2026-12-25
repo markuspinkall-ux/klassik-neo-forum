@@ -13,6 +13,23 @@ function url(string $page = 'home', array $params = []): string
     return 'index.php' . ($params ? '?' . http_build_query($params) : '');
 }
 
+/**
+ * „Zur Webseite“-Knopf oben im Forum. Einstellung website_url: leer = automatisch (liegt das Forum in
+ * einem Unterordner wie /forum, führt er zur Hauptseite „/“), „aus“ = kein Knopf, sonst die Adresse.
+ */
+function website_link(): ?string
+{
+    $v = trim((string)setting('website_url', ''));
+    if ($v === 'aus') {
+        return null;
+    }
+    if ($v !== '') {
+        return preg_match('~^(https?://|/)~i', $v) ? $v : null;
+    }
+    $dir = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/');
+    return $dir === '' ? null : '/';
+}
+
 function redirect(string $to): never
 {
     header('Location: ' . $to);

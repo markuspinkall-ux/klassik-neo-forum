@@ -297,3 +297,8 @@ form.inline { display: inline; }
   .usermenu-name { display: none; }
 }
 .two-col .forum-table { min-width: 0; }
+
+/* Knopf „Zur Webseite“ (Forum im Unterordner einer Webseite) */
+.back-site { display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 12px 0 8px; border-radius: 999px; color: #FFFFFF; font-size: 13px; font-weight: 600; background: rgba(255,255,255,0.10); white-space: nowrap; }
+.back-site:hover { text-decoration: none; background: rgba(255,255,255,0.18); }
+@media (max-width: 720px) { .back-site span { display: none; } .back-site { padding: 0 9px; } }
