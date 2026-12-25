@@ -79,3 +79,29 @@
     });
   });
 })();
+
+
+/* Profilbild: im Browser auf 512 px verkleinern (Handyfotos sind oft größer als das Upload-Limit des Servers). */
+document.querySelectorAll('[data-avatar-input]').forEach(function (inp) {
+  inp.addEventListener('change', async function () {
+    var f = inp.files && inp.files[0];
+    if (!f) return;
+    var form = inp.form;
+    try {
+      if (f.type !== 'image/gif' && window.createImageBitmap && window.DataTransfer) {
+        var bmp = await createImageBitmap(f);
+        var s = Math.min(bmp.width, bmp.height), z = Math.min(512, s);
+        var c = document.createElement('canvas');
+        c.width = c.height = z;
+        c.getContext('2d').drawImage(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s, 0, 0, z, z);
+        var blob = await new Promise(function (ok) { c.toBlob(ok, 'image/jpeg', 0.9); });
+        if (blob) {
+          var dt = new DataTransfer();
+          dt.items.add(new File([blob], 'avatar.jpg', { type: 'image/jpeg' }));
+          inp.files = dt.files;
+        }
+      }
+    } catch (e) { /* dann geht das Original hoch */ }
+    form.submit();
+  });
+});

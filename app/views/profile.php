@@ -1,7 +1,7 @@
 <div class="page-head"><div><?= crumbs([['title' => 'Mitglieder', 'url' => url('members')], ['title' => $user['username']]]) ?></div></div>
 <div class="profile-grid">
   <section class="card profile-card">
-    <?= avatar($user['username'], 'xl') ?>
+    <?= avatar($user['username'], 'xl', (int)$user['id']) ?>
     <h1 style="<?= $user['name_color'] ? 'color:' . e($user['name_color']) : '' ?>"><?= e($user['username']) ?></h1>
     <?= rank_badge($user) ?>
     <dl class="postbit-stats">
@@ -10,6 +10,12 @@
       <div><dt>Gruppe</dt><dd><?= e($user['group_title']) ?></dd></div>
       <div><dt>Zuletzt aktiv</dt><dd><?= $user['last_active_at'] ? fmt_date($user['last_active_at']) : '–' ?></dd></div>
     </dl>
+    <?php $cu = current_user(); if ($cu && ($cu['is_admin'] || $cu['is_moderator']) && (int)$cu['id'] !== (int)$user['id'] && avatar_stand((int)$user['id'])): ?>
+      <form method="post" action="<?= url('avatarupload') ?>" onsubmit="return confirm('Profilbild dieses Mitglieds entfernen?')">
+        <?= csrf_field() ?><input type="hidden" name="user_id" value="<?= (int)$user['id'] ?>">
+        <button class="btn btn-sm" type="submit" name="entfernen" value="1">Profilbild entfernen</button>
+      </form>
+    <?php endif; ?>
     <?php if (is_admin()): ?><a class="btn btn-sm" href="<?= url('acp', ['s' => 'user', 'id' => $user['id']]) ?>">Im ACP bearbeiten</a><?php endif; ?>
   </section>
   <section class="card">

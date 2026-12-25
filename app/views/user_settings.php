@@ -1,5 +1,21 @@
 <div class="page-head"><div><?= crumbs([['title' => 'Mein Konto']]) ?><h1>Mein Konto</h1></div></div>
 <?= error_list($errors) ?>
+<section class="card narrow-wide avatar-card">
+  <form class="card-pad form avatar-form" method="post" action="<?= url('avatarupload') ?>" enctype="multipart/form-data">
+    <?= csrf_field() ?>
+    <?= avatar($u['username'], 'xl', (int)$u['id']) ?>
+    <div class="avatar-felder">
+      <strong>Profilbild</strong>
+      <small class="muted">JPG, PNG, GIF oder WebP bis 6 MB. Es wird quadratisch zugeschnitten und neben deinen Beiträgen angezeigt.</small>
+      <div class="form-actions">
+        <label class="btn btn-primary avatar-waehlen">Bild auswählen …
+          <input type="file" name="avatar" accept="image/jpeg,image/png,image/gif,image/webp" data-avatar-input hidden>
+        </label>
+        <?php if (avatar_stand((int)$u['id'])): ?><button class="btn" type="submit" name="entfernen" value="1" formnovalidate>Entfernen</button><?php endif; ?>
+      </div>
+    </div>
+  </form>
+</section>
 <section class="card narrow-wide">
   <form class="card-pad form" method="post" action="<?= url('settings') ?>">
     <?= csrf_field() ?>

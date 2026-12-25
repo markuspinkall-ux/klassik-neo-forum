@@ -45,8 +45,14 @@ function user_link(?int $id, ?string $name, ?string $color = null): string
     return '<a class="user-link" href="' . url('profile', ['id' => $id]) . '"' . $style . '>' . e($name) . '</a>';
 }
 
-function avatar(string $name, string $size = ''): string
+/** Profilbild: hochgeladenes Bild, sonst Kürzel auf Farbe. $id = Benutzer-ID (0 = nur Kürzel). */
+function avatar(string $name, string $size = '', int $id = 0): string
 {
+    $stand = $id ? avatar_stand($id) : null;
+    if ($stand) {
+        return '<img class="avatar avatar-bild ' . e($size) . '" src="' . e(url('avatar', ['id' => $id, 'v' => $stand]))
+            . '" alt="" loading="lazy" decoding="async">';
+    }
     return '<span class="avatar ' . e($size) . '" style="background:' . e(avatar_color($name)) . '" aria-hidden="true">' . e(initials($name)) . '</span>';
 }
 

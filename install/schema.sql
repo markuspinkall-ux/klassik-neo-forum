@@ -40,6 +40,14 @@ CREATE TABLE IF NOT EXISTS users (
   CONSTRAINT fk_users_rank FOREIGN KEY (rank_id) REFERENCES ranks(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Profilbilder (verkleinertes JPEG, direkt in der Datenbank)
+CREATE TABLE IF NOT EXISTS avatars (
+  user_id INT UNSIGNED NOT NULL PRIMARY KEY,
+  bild MEDIUMBLOB NOT NULL,
+  geaendert INT UNSIGNED NOT NULL,
+  CONSTRAINT fk_avatars_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- Rechte der Team-Gruppen (Super-Moderatoren, Moderatoren)
 CREATE TABLE IF NOT EXISTS group_permissions (
   group_id INT UNSIGNED NOT NULL,

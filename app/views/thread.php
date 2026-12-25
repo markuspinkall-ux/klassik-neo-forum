@@ -67,7 +67,7 @@ $pageUrl = fn($i) => url('thread', ['id' => $thread['id'], 'page' => $i]);
     </header>
     <div class="post-body">
       <aside class="postbit">
-        <?= avatar($p['username'], 'lg') ?>
+        <?= avatar($p['username'], 'lg', (int)$p['user_id']) ?>
         <?= user_link((int)$p['user_id'], $p['username'], $p['name_color']) ?>
         <?= rank_badge($p) ?>
         <dl class="postbit-stats">

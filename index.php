@@ -25,6 +25,8 @@ $routes = [
     'register' => 'page_register',
     'activate' => 'page_activate',
     'settings' => 'page_user_settings',
+    'avatar' => 'page_avatar',
+    'avatarupload' => 'action_avatar_upload',
     'acp' => 'page_acp',
 ];
 

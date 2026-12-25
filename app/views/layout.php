@@ -60,7 +60,7 @@ if (window.top !== window.self) {
       <?php if ($u): ?>
         <?php if ($u['is_admin']): ?><a class="btn btn-ghost-light" href="<?= url('acp') ?>">ACP</a><?php endif; ?>
         <details class="usermenu">
-          <summary><span class="avatar sm" style="background:<?= e(avatar_color($u['username'])) ?>"><?= e(initials($u['username'])) ?></span><span class="usermenu-name"><?= e($u['username']) ?></span></summary>
+          <summary><?= avatar($u['username'], 'sm', (int)$u['id']) ?><span class="usermenu-name"><?= e($u['username']) ?></span></summary>
           <div class="usermenu-panel">
             <a href="<?= url('profile', ['id' => $u['id']]) ?>">Mein Profil</a>
             <a href="<?= url('settings') ?>">Mein Konto</a>
