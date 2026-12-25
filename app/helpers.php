@@ -65,7 +65,15 @@ function require_post(): void
 {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !hash_equals(csrf_token(), (string)($_POST['_csrf'] ?? ''))) {
         http_response_code(400);
-        exit('Ungültige Anfrage (CSRF-Prüfung fehlgeschlagen). Bitte Seite neu laden.');
+        // Woran es liegt, gleich mit dazuschreiben – das spart beim Suchen viel Zeit
+        if (empty($_COOKIE[session_name()])) {
+            $grund = 'Dein Browser hat das Sitzungs-Cookie nicht mitgeschickt (Cookies für diese Seite erlaubt?).';
+        } elseif (!is_writable((string)session_save_path())) {
+            $grund = 'Der Server kann die Sitzung nicht speichern (Ordner ' . session_save_path() . ' nicht beschreibbar).';
+        } else {
+            $grund = 'Die Seite war zu lange offen oder wurde aus dem Zwischenspeicher geladen.';
+        }
+        exit('Ungültige Anfrage (CSRF-Prüfung fehlgeschlagen). ' . $grund . ' Bitte Seite neu laden.');
     }
 }
 
