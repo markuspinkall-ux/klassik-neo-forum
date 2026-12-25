@@ -382,7 +382,7 @@ function acp_team(): void
 /* ---------- Einstellungen ---------- */
 function acp_settings(): void
 {
-    $fields = ['board_name', 'board_description', 'allow_registration', 'require_email_verification', 'approval_mode', 'username_min', 'username_max', 'posts_per_page', 'threads_per_page', 'default_theme'];
+    $fields = ['board_name', 'board_description', 'allow_registration', 'require_email_verification', 'approval_mode', 'username_min', 'username_max', 'posts_per_page', 'threads_per_page', 'default_theme', 'design'];
     if (is_post()) {
         foreach ($fields as $f) {
             $v = input($f);
@@ -390,6 +390,7 @@ function acp_settings(): void
                 'allow_registration', 'require_email_verification' => $v === '1' ? '1' : '0',
                 'approval_mode' => in_array($v, ['auto', 'manual'], true) ? $v : 'auto',
                 'default_theme' => in_array($v, ['light', 'dark'], true) ? $v : 'light',
+                'design' => $v === 'klassik' ? 'klassik' : 'gibeon',
                 'username_min' => (string)min(20, max(1, (int)$v)),
                 'username_max' => (string)min(32, max(3, (int)$v)),
                 'posts_per_page', 'threads_per_page' => (string)min(100, max(5, (int)$v)),

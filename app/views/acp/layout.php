@@ -1,17 +1,22 @@
 <?php
 $theme = in_array($_COOKIE['theme'] ?? '', ['light', 'dark'], true) ? $_COOKIE['theme'] : setting('default_theme', 'light');
+$design = setting('design', 'gibeon') === 'klassik' ? 'klassik' : 'gibeon';
 $current = input('s', 'dashboard');
 $alias = ['user' => 'users', 'forum' => 'structure', 'category' => 'structure'];
 $current = $alias[$current] ?? $current;
 ?>
 <!doctype html>
-<html lang="de" data-theme="<?= e($theme) ?>">
+<html lang="de" data-theme="<?= e($theme) ?>" data-design="<?= e($design) ?>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= e($title) ?> – Admin-Kontrollzentrum</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="assets/css/style.css?v=<?= APP_VERSION ?>">
+<?php if ($design === 'gibeon'): ?>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/css/gibeon.css?v=<?= APP_VERSION ?>">
+<?php endif; ?>
 <script src="assets/js/app.js?v=<?= APP_VERSION ?>" defer></script>
 </head>
 <body class="acp">
