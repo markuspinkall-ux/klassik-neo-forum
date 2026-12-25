@@ -203,3 +203,83 @@ function client_ip(): string
     return substr((string)($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45);
 }
 
+
+
+/* ---------- Profilbilder (liegen in der Datenbank – so braucht das Forum keinen beschreibbaren Ordner) ---------- */
+const AVATAR_PX = 256;
+const AVATAR_MAX_BYTES = 6 * 1024 * 1024;
+
+function avatar_tabelle(): void
+{
+    static $da = false;
+    if (!$da) {
+        q('CREATE TABLE IF NOT EXISTS avatars (
+             user_id INT UNSIGNED NOT NULL PRIMARY KEY,
+             bild MEDIUMBLOB NOT NULL,
+             geaendert INT UNSIGNED NOT NULL,
+             CONSTRAINT fk_avatars_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+           ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+        $da = true;
+    }
+}
+
+/** Stand (Zeitstempel) des Profilbilds oder null – eine Abfrage je Seite für alle Benutzer. */
+function avatar_stand(int $id): ?int
+{
+    static $alle = null;
+    if ($alle === null) {
+        try {
+            $alle = [];
+            foreach (q('SELECT user_id, geaendert FROM avatars')->fetchAll() as $r) {
+                $alle[(int)$r['user_id']] = (int)$r['geaendert'];
+            }
+        } catch (PDOException $e) {
+            $alle = [];          // Tabelle gibt es noch nicht
+        }
+    }
+    return $alle[$id] ?? null;
+}
+
+/** Hochgeladenes Bild prüfen, quadratisch zuschneiden, verkleinern → JPEG-Bytes oder Fehlermeldung (string mit !). */
+function avatar_aufbereiten(array $datei): string
+{
+    if (($datei['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+        return ($datei['error'] ?? 0) === UPLOAD_ERR_INI_SIZE || ($datei['error'] ?? 0) === UPLOAD_ERR_FORM_SIZE
+            ? '!Das Bild ist zu groß (höchstens 6 MB).' : '!Bitte ein Bild auswählen.';
+    }
+    if ((int)$datei['size'] > AVATAR_MAX_BYTES) {
+        return '!Das Bild ist zu groß (höchstens 6 MB).';
+    }
+    if (!function_exists('imagecreatefromstring')) {
+        return '!Auf dem Server fehlt die Bildbearbeitung (PHP-GD).';
+    }
+    $roh = (string)file_get_contents($datei['tmp_name']);
+    $info = @getimagesizefromstring($roh);
+    if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_GIF, IMAGETYPE_WEBP], true)) {
+        return '!Erlaubt sind JPG, PNG, GIF und WebP.';
+    }
+    if ($info[0] * $info[1] > 40_000_000) {
+        return '!Das Bild hat zu viele Pixel.';
+    }
+    $bild = @imagecreatefromstring($roh);
+    if (!$bild) {
+        return '!Das Bild lässt sich nicht lesen.';
+    }
+    // Handyfotos: Drehung aus den EXIF-Daten übernehmen
+    if ($info[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')) {
+        $exif = @exif_read_data($datei['tmp_name']);
+        $dreh = ['3' => 180, '6' => -90, '8' => 90][(string)($exif['Orientation'] ?? '')] ?? 0;
+        if ($dreh) {
+            $bild = imagerotate($bild, $dreh, 0) ?: $bild;
+        }
+    }
+    $w = imagesx($bild);
+    $h = imagesy($bild);
+    $seite = min($w, $h);
+    $ziel = imagecreatetruecolor(AVATAR_PX, AVATAR_PX);
+    imagefill($ziel, 0, 0, imagecolorallocate($ziel, 255, 255, 255));   // durchsichtige PNGs auf Weiß
+    imagecopyresampled($ziel, $bild, 0, 0, intdiv($w - $seite, 2), intdiv($h - $seite, 2), AVATAR_PX, AVATAR_PX, $seite, $seite);
+    ob_start();
+    imagejpeg($ziel, null, 88);
+    return (string)ob_get_clean();
+}

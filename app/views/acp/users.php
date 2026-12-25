@@ -26,7 +26,7 @@
     <?php foreach ($users as $x): ?>
       <tr>
         <td class="col-check"><input type="checkbox" name="ids[]" value="<?= (int)$x['id'] ?>" aria-label="<?= e($x['username']) ?> auswählen"></td>
-        <td><div class="lastpost"><?= avatar($x['username'], 'sm') ?><div><strong><?= e($x['username']) ?></strong><div class="muted small"><?= e($x['email']) ?></div></div></div></td>
+        <td><div class="lastpost"><?= avatar($x['username'], 'sm', (int)$x['id']) ?><div><strong><?= e($x['username']) ?></strong><div class="muted small"><?= e($x['email']) ?></div></div></div></td>
         <td><?= e($x['group_title']) ?></td>
         <td><span class="pill pill-status-<?= e($x['status']) ?>"><?= e($statusLabel[$x['status']]) ?></span></td>
         <td class="num"><?= fmt_num($x['post_count']) ?></td>

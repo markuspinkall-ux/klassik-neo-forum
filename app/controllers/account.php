@@ -192,3 +192,61 @@ function page_user_settings(): void
     }
     view('user_settings', ['title' => 'Mein Konto', 'u' => $u, 'errors' => $errors, 'canTitle' => $canTitle]);
 }
+
+
+/** Profilbild ausliefern (öffentlich, wie die Kürzel-Avatare; lange zwischenspeicherbar dank ?v=Stand). */
+function page_avatar(): void
+{
+    $id = input_int('id');
+    try {
+        $r = q('SELECT bild, geaendert FROM avatars WHERE user_id = ?', [$id])->fetch();
+    } catch (PDOException $e) {
+        $r = false;
+    }
+    if (!$r) {
+        http_response_code(404);
+        exit;
+    }
+    $etag = '"av' . $id . '-' . $r['geaendert'] . '"';
+    header('Content-Type: image/jpeg');
+    header('X-Content-Type-Options: nosniff');
+    header('Cache-Control: public, max-age=31536000, immutable');
+    header('ETag: ' . $etag);
+    if (($_SERVER['HTTP_IF_NONE_MATCH'] ?? '') === $etag) {
+        http_response_code(304);
+        exit;
+    }
+    header('Content-Length: ' . strlen($r['bild']));
+    echo $r['bild'];
+    exit;
+}
+
+/** Eigenes Profilbild hochladen/entfernen; Admins und Moderatoren dürfen fremde entfernen. */
+function action_avatar_upload(): void
+{
+    $u = require_login();
+    require_post();
+    avatar_tabelle();
+    $ziel = (int)($_POST['user_id'] ?? $u['id']);
+    $fremd = $ziel !== (int)$u['id'];
+    if ($fremd && !($u['is_admin'] || $u['is_moderator'])) {
+        forbidden();
+    }
+    $zurueck = $fremd ? url('profile', ['id' => $ziel]) : url('settings');
+    if (isset($_POST['entfernen'])) {
+        q('DELETE FROM avatars WHERE user_id = ?', [$ziel]);
+        flash('success', 'Profilbild entfernt.');
+        redirect($zurueck);
+    }
+    if ($fremd) {
+        forbidden();
+    }
+    $bild = avatar_aufbereiten($_FILES['avatar'] ?? []);
+    if (str_starts_with($bild, '!')) {
+        flash('error', substr($bild, 1));
+        redirect($zurueck);
+    }
+    q('REPLACE INTO avatars (user_id, bild, geaendert) VALUES (?, ?, ?)', [$ziel, $bild, time()]);
+    flash('success', 'Dein neues Profilbild ist gespeichert.');
+    redirect($zurueck);
+}

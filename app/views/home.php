@@ -58,7 +58,7 @@
             <td class="col-last">
               <?php if ($f['last_at']): ?>
                 <div class="lastpost">
-                  <?= avatar($f['last_user'] ?? '?', 'sm') ?>
+                  <?= avatar($f['last_user'] ?? '?', 'sm', (int)($f['last_user_id'] ?? 0)) ?>
                   <div>
                     <a class="lastpost-title" href="<?= url('thread', ['id' => $f['last_thread_id'], 'page' => 'last']) ?>"><?= e(mb_strimwidth($f['last_thread_title'], 0, 42, '…')) ?></a>
                     <div class="muted small">von <?= user_link((int)$f['last_user_id'], $f['last_user']) ?> · <?= fmt_date($f['last_at']) ?></div>

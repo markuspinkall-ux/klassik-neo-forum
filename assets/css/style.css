@@ -164,6 +164,10 @@ img { max-width: 100%; }
 .avatar.sm { width: 32px; height: 32px; font-size: 11px; }
 .avatar.lg { width: 76px; height: 76px; border-radius: 22px; font-size: 26px; }
 .avatar.xl { width: 104px; height: 104px; border-radius: 28px; font-size: 36px; }
+img.avatar-bild { object-fit: cover; background: var(--line); display: inline-block; }
+.avatar-form { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+.avatar-felder { display: grid; gap: 6px; flex: 1 1 260px; }
+.avatar-waehlen { cursor: pointer; }
 .user-link { font-weight: 700; color: var(--ink); }
 
 .stats-box { display: flex; flex-wrap: wrap; }

@@ -12,7 +12,7 @@
       <tbody>
       <?php foreach ($users as $m): ?>
         <tr>
-          <td><div class="lastpost"><?= avatar($m['username'], 'sm') ?><?= user_link((int)$m['id'], $m['username'], $m['name_color']) ?></div></td>
+          <td><div class="lastpost"><?= avatar($m['username'], 'sm', (int)$m['id']) ?><?= user_link((int)$m['id'], $m['username'], $m['name_color']) ?></div></td>
           <td><?= rank_badge($m) ?></td>
           <td class="num"><?= fmt_num($m['post_count']) ?></td>
           <td class="muted"><?= date('d.m.Y', strtotime($m['created_at'])) ?></td>
