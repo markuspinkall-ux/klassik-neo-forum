@@ -26,6 +26,12 @@ function bbcode(string $text): string
         $text = preg_replace($re, $rep, $text);
     }
 
+    // Listen: [list][*]Punkt[*]Punkt[/list]
+    $text = preg_replace_callback('~\[list\](.*?)\[/list\]\n?~is', function ($m) {
+        $items = array_filter(array_map('trim', explode('[*]', $m[1])), fn($i) => $i !== '');
+        return '<ul class="bb-list">' . implode('', array_map(fn($i) => '<li>' . $i . '</li>', $items)) . '</ul>';
+    }, $text);
+
     // Zitate (verschachtelt bis zu 3 Ebenen)
     for ($i = 0; $i < 3; $i++) {
         $text = preg_replace('~\[quote=(?:&quot;)?([^\]]{1,40}?)(?:&quot;)?\](.*?)\[/quote\]~is',

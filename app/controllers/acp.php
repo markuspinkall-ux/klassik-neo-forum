@@ -382,15 +382,21 @@ function acp_team(): void
 /* ---------- Einstellungen ---------- */
 function acp_settings(): void
 {
-    $fields = ['board_name', 'board_description', 'allow_registration', 'require_email_verification', 'approval_mode', 'username_min', 'username_max', 'posts_per_page', 'threads_per_page', 'default_theme', 'design', 'website_url'];
+    $fields = ['board_name', 'board_description', 'allow_registration', 'require_email_verification', 'approval_mode', 'username_min', 'username_max', 'posts_per_page', 'threads_per_page', 'website_url', 'news_bot', 'news_bot_forum', 'news_bot_user'];
+    if (is_post() && isset($_POST['news_bot_jetzt'])) {
+        require_post();
+        flash('info', 'Neuerungen-Bot: ' . news_bot_run());
+        set_setting('news_bot_checked', (string)time());
+        redirect(acp_url('settings'));
+    }
     if (is_post()) {
         foreach ($fields as $f) {
             $v = input($f);
             $v = match ($f) {
-                'allow_registration', 'require_email_verification' => $v === '1' ? '1' : '0',
+                'allow_registration', 'require_email_verification', 'news_bot' => $v === '1' ? '1' : '0',
+                'news_bot_forum' => (string)max(0, (int)$v),
+                'news_bot_user' => mb_substr(trim($v), 0, 32) ?: 'Markus',
                 'approval_mode' => in_array($v, ['auto', 'manual'], true) ? $v : 'auto',
-                'default_theme' => in_array($v, ['light', 'dark'], true) ? $v : 'light',
-                'design' => $v === 'klassik' ? 'klassik' : 'gibeon',
                 'website_url' => preg_match('~^(aus|/\S*|https?://\S+)?$~i', trim($v)) ? mb_substr(trim($v), 0, 200) : '',
                 'username_min' => (string)min(20, max(1, (int)$v)),
                 'username_max' => (string)min(32, max(3, (int)$v)),
@@ -406,5 +412,10 @@ function acp_settings(): void
     foreach ($fields as $f) {
         $vals[$f] = setting($f, '');
     }
-    acp_view('settings', ['title' => 'Einstellungen', 'v' => $vals]);
+    $vals['news_bot'] = setting('news_bot', '1');
+    $vals['news_bot_user'] = setting('news_bot_user', 'Markus');
+    $vals['news_bot_status'] = setting('news_bot_status', 'Noch nicht gelaufen.');
+    $forums = q('SELECT f.id, f.title, c.title AS cat FROM forums f JOIN categories c ON c.id = f.category_id ORDER BY c.sort_order, f.sort_order, f.id')->fetchAll();
+    $auto = news_bot_forum();
+    acp_view('settings', ['title' => 'Einstellungen', 'v' => $vals, 'forums' => $forums, 'botForum' => $auto ? (int)$auto['id'] : 0]);
 }

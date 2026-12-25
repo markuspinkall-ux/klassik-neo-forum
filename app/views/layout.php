@@ -1,14 +1,12 @@
 <?php
 /** @var string $content */
 $u = current_user();
-$theme = in_array($_COOKIE['theme'] ?? '', ['light', 'dark'], true) ? $_COOKIE['theme'] : setting('default_theme', 'light');
-$design = setting('design', 'gibeon') === 'klassik' ? 'klassik' : 'gibeon';
 $board = setting('board_name', 'Community');
 $page = $_GET['p'] ?? 'home';
 $nav = ['home' => 'Forum', 'newposts' => 'Neue Beiträge', 'members' => 'Mitglieder', 'search' => 'Suche'];
 ?>
 <!doctype html>
-<html lang="de" data-theme="<?= e($theme) ?>" data-design="<?= e($design) ?>">
+<html lang="de" data-theme="light" data-design="gibeon">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,10 +14,8 @@ $nav = ['home' => 'Forum', 'newposts' => 'Neue Beiträge', 'members' => 'Mitglie
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono&display=swap">
 <link rel="stylesheet" href="assets/css/style.css?v=<?= APP_VERSION ?>">
-<?php if ($design === 'gibeon'): ?>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="assets/css/gibeon.css?v=<?= APP_VERSION ?>">
-<?php endif; ?>
 <script src="assets/js/app.js?v=<?= APP_VERSION ?>" defer></script>
 </head>
 <body>
@@ -53,10 +49,6 @@ if (window.top !== window.self) {
       <?php endforeach; ?>
     </nav>
     <div class="topbar-actions">
-      <button type="button" class="icon-btn theme-toggle" data-theme-toggle aria-label="Hell/Dunkel umschalten" title="Hell/Dunkel umschalten">
-        <svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-        <svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-      </button>
       <?php if ($u): ?>
         <?php if ($u['is_admin']): ?><a class="btn btn-ghost-light" href="<?= url('acp') ?>">ACP</a><?php endif; ?>
         <details class="usermenu">

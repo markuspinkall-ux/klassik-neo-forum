@@ -3,14 +3,6 @@
   'use strict';
   var root = document.documentElement;
 
-  // Hell/Dunkel umschalten (Cookie, damit der Server die richtige Farbe sofort ausliefert)
-  document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      root.setAttribute('data-theme', next);
-      document.cookie = 'theme=' + next + ';path=/;max-age=31536000;SameSite=Lax';
-    });
-  });
 
   // Kategorien ein-/ausklappen, Zustand merken
   var collapsed = {};
