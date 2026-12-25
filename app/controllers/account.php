@@ -15,7 +15,7 @@ function page_login(): void
     $errors = [];
     $name = input('username');
     if (is_post()) {
-        require_post();
+        require_post(true);
         $_SESSION['login_tries'] = ($_SESSION['login_tries'] ?? 0) + 1;
         if ($_SESSION['login_tries'] > 8) {
             $errors[] = 'Zu viele Versuche. Bitte warte einen Moment und lade die Seite neu.';
@@ -69,7 +69,7 @@ function page_register(): void
     $errors = [];
     $f = ['username' => input('username'), 'email' => input('email')];
     if (is_post()) {
-        require_post();
+        require_post(true);
         $pw = (string)($_POST['password'] ?? '');
         $pw2 = (string)($_POST['password2'] ?? '');
         $len = mb_strlen($f['username']);

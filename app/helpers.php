@@ -56,13 +56,51 @@ function csrf_token(): string
     return $_SESSION['csrf'];
 }
 
-function csrf_field(): string
+/** Geheimer Schlüssel fürs Forum (einmal erzeugt, liegt in den Einstellungen). */
+function csrf_secret(): string
 {
-    return '<input type="hidden" name="_csrf" value="' . e(csrf_token()) . '">';
+    $s = (string)setting('csrf_secret', '');
+    if (strlen($s) < 32) {
+        $s = bin2hex(random_bytes(32));
+        set_setting('csrf_secret', $s);
+    }
+    return $s;
 }
 
-function require_post(): void
+/**
+ * Zweites, vom Cookie unabhängiges Prüfzeichen für Anmeldung und Registrierung: signiert und vier
+ * Stunden gültig. Manche Umgebungen (Proxys, Browser-Schutzfunktionen) schicken beim Anmelden kein
+ * Cookie mit – dann scheiterte die Anmeldung bisher immer an der CSRF-Prüfung.
+ */
+function guest_token(): string
 {
+    $t = (string)time();
+    return $t . '.' . hash_hmac('sha256', 'kn-gast|' . $t, csrf_secret());
+}
+
+function guest_token_ok(string $tok): bool
+{
+    $teile = explode('.', $tok, 2);
+    if (count($teile) !== 2 || !ctype_digit($teile[0])) {
+        return false;
+    }
+    $alter = time() - (int)$teile[0];
+    return $alter >= 0 && $alter < 4 * 3600
+        && hash_equals(hash_hmac('sha256', 'kn-gast|' . $teile[0], csrf_secret()), $teile[1]);
+}
+
+function csrf_field(): string
+{
+    return '<input type="hidden" name="_csrf" value="' . e(csrf_token()) . '">'
+        . '<input type="hidden" name="_gast" value="' . e(guest_token()) . '">';
+}
+
+/** $gast: auch das signierte Prüfzeichen gilt (nur für Anmeldung und Registrierung). */
+function require_post(bool $gast = false): void
+{
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && $gast && guest_token_ok((string)($_POST['_gast'] ?? ''))) {
+        return;
+    }
     if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !hash_equals(csrf_token(), (string)($_POST['_csrf'] ?? ''))) {
         http_response_code(400);
         // Woran es liegt, gleich mit dazuschreiben – das spart beim Suchen viel Zeit
