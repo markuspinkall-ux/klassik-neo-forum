@@ -65,7 +65,16 @@ function page_session_test(): void
     foreach ($zeilen as $k => $v) {
         echo '<tr><td style="padding:3px 18px 3px 0;color:#555">' . e($k) . '</td><td><b>' . e($v) . '</b></td></tr>';
     }
-    echo '</table><p>1. Seite neu laden – „Aufrufe“ muss steigen. 2. Dann diesen Knopf drücken (schickt ein Formular wie die Anmeldung):</p>';
+    echo '</table>';
+    $log = json_decode((string)@file_get_contents(anmelde_log_datei()), true);
+    if (is_array($log) && $log) {
+        echo '<h2 style="font-size:18px">Letzte Anmeldeversuche</h2><pre style="font-size:12px;background:#f3f4f8;padding:12px;border-radius:10px;white-space:pre-wrap">';
+        foreach (array_slice($log, -12) as $z) {
+            echo e(implode(' | ', $z)) . "\n";
+        }
+        echo '</pre>';
+    }
+    echo '<p>1. Seite neu laden – „Aufrufe“ muss steigen. 2. Dann diesen Knopf drücken (schickt ein Formular wie die Anmeldung):</p>';
     echo '<form method="post" action="' . e(url('sitzungstest')) . '"><input type="hidden" name="probe" value="1">'
         . '<button type="submit" style="font-size:16px;padding:10px 18px">Formular-Test senden</button></form>';
     echo '<p>3. Und dieser Test sieht aus wie die Anmeldung (mit Passwortfeld – einfach etwas Beliebiges eintippen, z. B. „test1234“, NICHT dein echtes Passwort):</p>';
@@ -87,6 +96,9 @@ function page_session_test(): void
 }
 
 $page = (string)($_GET['p'] ?? 'home');
+if ($page !== 'login' && $page !== 'sitzungstest' && anmelde_log_aktiv()) {
+    anmelde_log('Aufruf nach der Anmeldung');
+}
 $handler = $routes[$page] ?? null;
 if ($handler === null) {
     not_found();

@@ -15,6 +15,8 @@ function page_login(): void
     $errors = [];
     $name = input('username');
     if (is_post()) {
+        anmelde_log_starten();
+        anmelde_log('Anmeldung abgeschickt');
         require_post(true);
         $_SESSION['login_tries'] = ($_SESSION['login_tries'] ?? 0) + 1;
         if ($_SESSION['login_tries'] > 8) {
@@ -39,6 +41,7 @@ function page_login(): void
                 unset($_SESSION['login_tries'], $_SESSION['login_lock']);
                 $_SESSION['last_visit'] = $u['last_active_at'] ?? date('Y-m-d H:i:s');
                 login_user((int)$u['id']);
+                anmelde_log('Anmeldung erfolgreich – neue Sitzung wird an den Browser geschickt');
                 flash('success', 'Willkommen zurück, ' . $u['username'] . '!');
                 redirect(safe_back(input('back')));
             }
