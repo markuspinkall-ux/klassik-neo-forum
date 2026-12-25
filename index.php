@@ -34,20 +34,31 @@ function page_session_test(): void
 {
     $_SESSION['test_zaehler'] = (int)($_SESSION['test_zaehler'] ?? 0) + 1;
     $p = session_get_cookie_params();
-    header('Content-Type: text/plain; charset=utf-8');
+    header('Content-Type: text/html; charset=utf-8');
     header('Cache-Control: no-store');
-    echo "Klassik Neo Forum " . APP_VERSION . " – Sitzungstest\n\n";
-    echo "Sitzung gestartet:        " . (!empty($GLOBALS['session_ok']) ? 'ja' : 'NEIN') . "\n";
-    echo "Sitzungsordner:           " . session_save_path() . (is_writable((string)session_save_path()) ? ' (beschreibbar)' : ' (NICHT beschreibbar)') . "\n";
-    echo "Aufrufe in dieser Sitzung: " . $_SESSION['test_zaehler'] . "   (nach dem Neuladen muss die Zahl steigen)\n";
-    echo "Cookie vom Browser:       " . (isset($_COOKIE[session_name()]) ? 'kommt an' : 'FEHLT') . "\n";
-    echo "Alle Cookie-Namen:        " . (implode(', ', array_keys($_COOKIE)) ?: '–') . "\n";
-    echo "Cookie-Pfad / Secure:     " . $p['path'] . " / " . ($p['secure'] ? 'ja' : 'nein') . "\n";
-    echo "HTTPS laut Server:        " . (!empty($_SERVER['HTTPS']) ? (string)$_SERVER['HTTPS'] : '–') . "\n";
-    echo "Adresse:                  " . ($_SERVER['HTTP_HOST'] ?? '?') . ($_SERVER['REQUEST_URI'] ?? '') . "\n";
-    echo "SCRIPT_NAME:              " . ($_SERVER['SCRIPT_NAME'] ?? '?') . "\n";
-    echo "Browser:                  " . ($_SERVER['HTTP_USER_AGENT'] ?? '?') . "\n";
-    echo "Schon gesendet (Kopf):    " . (headers_sent($f, $l) ? "ja – $f:$l" : 'nein') . "\n";
+    $zeilen = [
+        'Version' => APP_VERSION,
+        'Anfrage' => ($_SERVER['REQUEST_METHOD'] ?? '?') . ' über ' . ($_SERVER['SERVER_PROTOCOL'] ?? '?'),
+        'Sitzung gestartet' => !empty($GLOBALS['session_ok']) ? 'ja' : 'NEIN',
+        'Sitzungsordner' => session_save_path() . (is_writable((string)session_save_path()) ? ' (beschreibbar)' : ' (NICHT beschreibbar)'),
+        'Aufrufe in dieser Sitzung' => (string)$_SESSION['test_zaehler'],
+        'Cookie vom Browser' => isset($_COOKIE[session_name()]) ? 'kommt an' : 'FEHLT',
+        'Alle Cookie-Namen' => implode(', ', array_keys($_COOKIE)) ?: '–',
+        'Cookie-Kopf roh (Länge)' => (string)strlen((string)($_SERVER['HTTP_COOKIE'] ?? '')),
+        'Cookie-Pfad / Secure' => $p['path'] . ' / ' . ($p['secure'] ? 'ja' : 'nein'),
+        'HTTPS laut Server' => !empty($_SERVER['HTTPS']) ? (string)$_SERVER['HTTPS'] : '–',
+        'Adresse' => ($_SERVER['HTTP_HOST'] ?? '?') . ($_SERVER['REQUEST_URI'] ?? ''),
+        'Inhalt (POST)' => (string)($_SERVER['CONTENT_LENGTH'] ?? '0') . ' Bytes, Felder: ' . (implode(', ', array_keys($_POST)) ?: '–'),
+        'Browser' => $_SERVER['HTTP_USER_AGENT'] ?? '?',
+    ];
+    echo '<!doctype html><meta charset="utf-8"><title>Sitzungstest</title><body style="font:15px/1.5 system-ui,sans-serif;margin:32px;max-width:900px">';
+    echo '<h1 style="font-size:22px">Klassik Neo Forum – Sitzungstest</h1><table style="border-collapse:collapse">';
+    foreach ($zeilen as $k => $v) {
+        echo '<tr><td style="padding:3px 18px 3px 0;color:#555">' . e($k) . '</td><td><b>' . e($v) . '</b></td></tr>';
+    }
+    echo '</table><p>1. Seite neu laden – „Aufrufe“ muss steigen. 2. Dann diesen Knopf drücken (schickt ein Formular wie die Anmeldung):</p>';
+    echo '<form method="post" action="' . e(url('sitzungstest')) . '"><input type="hidden" name="probe" value="1">'
+        . '<button type="submit" style="font-size:16px;padding:10px 18px">Formular-Test senden</button></form></body>';
 }
 
 $page = (string)($_GET['p'] ?? 'home');
