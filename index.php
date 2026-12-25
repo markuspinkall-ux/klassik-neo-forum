@@ -58,7 +58,15 @@ function page_session_test(): void
     }
     echo '</table><p>1. Seite neu laden – „Aufrufe“ muss steigen. 2. Dann diesen Knopf drücken (schickt ein Formular wie die Anmeldung):</p>';
     echo '<form method="post" action="' . e(url('sitzungstest')) . '"><input type="hidden" name="probe" value="1">'
-        . '<button type="submit" style="font-size:16px;padding:10px 18px">Formular-Test senden</button></form></body>';
+        . '<button type="submit" style="font-size:16px;padding:10px 18px">Formular-Test senden</button></form>';
+    echo '<p>3. Und dieser Test sieht aus wie die Anmeldung (mit Passwortfeld – einfach etwas Beliebiges eintippen, z. B. „test1234“, NICHT dein echtes Passwort):</p>';
+    echo '<form method="post" action="' . e(url('sitzungstest')) . '">' . csrf_field() . '<input type="hidden" name="back" value="">'
+        . '<input type="text" name="username" value="probe" autocomplete="off"> <input type="password" name="password" autocomplete="off" placeholder="test1234"> '
+        . '<button type="submit" style="font-size:16px;padding:10px 18px">Anmelde-Test senden</button></form>';
+    if (isset($_POST['_csrf'])) {
+        echo '<p><b>CSRF-Prüfung: ' . (hash_equals(csrf_token(), (string)$_POST['_csrf']) ? 'bestanden' : 'NICHT bestanden') . '</b></p>';
+    }
+    echo '</body>';
 }
 
 $page = (string)($_GET['p'] ?? 'home');
