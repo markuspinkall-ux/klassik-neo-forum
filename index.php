@@ -87,7 +87,7 @@ function page_session_test(): void
     $log = json_decode((string)@file_get_contents(anmelde_log_datei()), true);
     if (is_array($log) && $log) {
         echo '<h2 style="font-size:18px">Letzte Anmeldeversuche</h2><pre style="font-size:12px;background:#f3f4f8;padding:12px;border-radius:10px;white-space:pre-wrap">';
-        foreach (array_slice($log, -12) as $z) {
+        foreach (array_slice($log, -40) as $z) {
             echo e(implode(' | ', $z)) . "\n";
         }
         echo '</pre>';
