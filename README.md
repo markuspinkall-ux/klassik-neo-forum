@@ -1,6 +1,6 @@
 # Klassik Neo Forum
 
-Eine schlanke Forensoftware im Stil klassischer vBulletin-Foren, mit modernem Design in der Farbwelt „Grau & Schwarz“ (hell und dunkel umschaltbar).
+Eine schlanke Forensoftware im Stil klassischer vBulletin-Foren, mit zwei Designs: „Gibeon“ (Standard, passend zu Gibeon OS: Aurora-Hintergrund, Akzent Indigo, Schrift Inter) und „Klassik“ (Farbwelt „Grau & Schwarz“) – jeweils hell und dunkel umschaltbar.
 Geschrieben in reinem PHP 8 mit MySQL/MariaDB, ohne Framework und ohne Composer: hochladen, Installer aufrufen, fertig.
 
 ## Funktionen
@@ -28,7 +28,7 @@ Geschrieben in reinem PHP 8 mit MySQL/MariaDB, ohne Framework und ohne Composer:
 - Kategorien & Foren anlegen, bearbeiten, sortieren, löschen
 - Benutzerverwaltung mit Suche, Filtern und Sammelaktionen (freischalten, sperren)
 - Moderatoren, Rechte und Ränge
-- Einstellungen: Forenname, Registrierung, E-Mail-Bestätigung, Freischaltung, Namenslänge, Standard-Darstellung
+- Einstellungen: Forenname, Design (Gibeon oder Klassik), Registrierung, E-Mail-Bestätigung, Freischaltung, Namenslänge, Standard-Darstellung
 
 ## Voraussetzungen
 - PHP 8.1 oder neuer mit `pdo_mysql` und `mbstring`

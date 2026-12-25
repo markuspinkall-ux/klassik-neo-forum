@@ -2,12 +2,13 @@
 /** @var string $content */
 $u = current_user();
 $theme = in_array($_COOKIE['theme'] ?? '', ['light', 'dark'], true) ? $_COOKIE['theme'] : setting('default_theme', 'light');
+$design = setting('design', 'gibeon') === 'klassik' ? 'klassik' : 'gibeon';
 $board = setting('board_name', 'Community');
 $page = $_GET['p'] ?? 'home';
 $nav = ['home' => 'Forum', 'newposts' => 'Neue Beiträge', 'members' => 'Mitglieder', 'search' => 'Suche'];
 ?>
 <!doctype html>
-<html lang="de" data-theme="<?= e($theme) ?>">
+<html lang="de" data-theme="<?= e($theme) ?>" data-design="<?= e($design) ?>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,6 +16,10 @@ $nav = ['home' => 'Forum', 'newposts' => 'Neue Beiträge', 'members' => 'Mitglie
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono&display=swap">
 <link rel="stylesheet" href="assets/css/style.css?v=<?= APP_VERSION ?>">
+<?php if ($design === 'gibeon'): ?>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/css/gibeon.css?v=<?= APP_VERSION ?>">
+<?php endif; ?>
 <script src="assets/js/app.js?v=<?= APP_VERSION ?>" defer></script>
 </head>
 <body>
