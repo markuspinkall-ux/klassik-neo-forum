@@ -27,6 +27,7 @@ $routes = [
     'settings' => 'page_user_settings',
     'acp' => 'page_acp',
     'sitzungstest' => 'page_session_test',
+    'login-test' => 'page_session_test',
 ];
 
 /** Hilfe bei Anmeldeproblemen: zeigt, ob Sitzung und Cookie ankommen (keine Geheimnisse, nur Namen). */
@@ -49,6 +50,8 @@ function page_session_test(): void
         'HTTPS laut Server' => !empty($_SERVER['HTTPS']) ? (string)$_SERVER['HTTPS'] : '–',
         'Adresse' => ($_SERVER['HTTP_HOST'] ?? '?') . ($_SERVER['REQUEST_URI'] ?? ''),
         'Inhalt (POST)' => (string)($_SERVER['CONTENT_LENGTH'] ?? '0') . ' Bytes, Felder: ' . (implode(', ', array_keys($_POST)) ?: '–'),
+        'Fetch-Mode / Dest / Storage-Access' => ($_SERVER['HTTP_SEC_FETCH_MODE'] ?? '–') . ' / ' . ($_SERVER['HTTP_SEC_FETCH_DEST'] ?? '–') . ' / ' . ($_SERVER['HTTP_SEC_FETCH_STORAGE_ACCESS'] ?? '–'),
+        'Test' => (string)($_POST['testart'] ?? '–'),
         'Browser' => $_SERVER['HTTP_USER_AGENT'] ?? '?',
     ];
     echo '<!doctype html><meta charset="utf-8"><title>Sitzungstest</title><body style="font:15px/1.5 system-ui,sans-serif;margin:32px;max-width:900px">';
@@ -63,6 +66,14 @@ function page_session_test(): void
     echo '<form method="post" action="' . e(url('sitzungstest')) . '">' . csrf_field() . '<input type="hidden" name="back" value="">'
         . '<input type="text" name="username" value="probe" autocomplete="off"> <input type="password" name="password" autocomplete="off" placeholder="test1234"> '
         . '<button type="submit" style="font-size:16px;padding:10px 18px">Anmelde-Test senden</button></form>';
+    echo '<p>4. Wie die echte Anmeldung (gleiche Felder, Browser darf ausfüllen) – an eine andere Adresse:</p>';
+    echo '<form method="post" action="' . e(url('sitzungstest')) . '">' . csrf_field() . '<input type="hidden" name="testart" value="4 Felder wie Anmeldung">'
+        . '<input type="text" name="username" autocomplete="username"> <input type="password" name="password" autocomplete="current-password" placeholder="test1234"> '
+        . '<button type="submit">Test 4 senden</button></form>';
+    echo '<p>5. Einfache Felder, aber an eine Adresse mit „login“:</p>';
+    echo '<form method="post" action="' . e(url('login-test')) . '">' . csrf_field() . '<input type="hidden" name="testart" value="5 Adresse mit login">'
+        . '<input type="text" name="username" value="probe" autocomplete="off"> <input type="password" name="password" autocomplete="off" placeholder="test1234"> '
+        . '<button type="submit">Test 5 senden</button></form>';
     if (isset($_POST['_csrf'])) {
         echo '<p><b>CSRF-Prüfung: ' . (hash_equals(csrf_token(), (string)$_POST['_csrf']) ? 'bestanden' : 'NICHT bestanden') . '</b></p>';
     }
