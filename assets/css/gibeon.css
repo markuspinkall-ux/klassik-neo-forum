@@ -136,3 +136,15 @@ body { font-family: Inter, system-ui, sans-serif; }
 }
 .stack { display: grid; gap: 8px; }
 .main { padding-top: 36px; }
+
+/* Hintergrund genau wie auf der Gibeon-OS-Webseite: ruhiger Grund #eef0f8, oben das Aurora-Wellenbild,
+   das nach unten in den Grund ausläuft (gleiches Bild, gleiche Deckkraft, gleicher Verlauf). */
+html, body { background: #eef0f8; }
+body { position: relative; min-height: 100vh; display: flex; flex-direction: column; }
+body > .main { flex: 1 0 auto; width: 100%; box-sizing: border-box; }
+body::before, body::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 900px; pointer-events: none; z-index: -1; }
+body::before { background: url("../img/wall-aurora.jpg") center top / cover no-repeat; opacity: .9; }
+body::after { background: linear-gradient(180deg, rgba(238,240,248,.30) 0%, rgba(238,240,248,.62) 55%, #eef0f8 100%); }
+body { isolation: isolate; }
+.sitebar { background: rgba(244,246,250,.82); }
+.sitefoot { background: #f5f6fb; margin-top: 48px; }
