@@ -10,7 +10,12 @@
       <div><dt>Gruppe</dt><dd><?= e($user['group_title']) ?></dd></div>
       <div><dt>Zuletzt aktiv</dt><dd><?= $user['last_active_at'] ? fmt_date($user['last_active_at']) : '–' ?></dd></div>
     </dl>
-    <?php $cu = current_user(); if ($cu && ($cu['is_admin'] || $cu['is_moderator']) && (int)$cu['id'] !== (int)$user['id'] && avatar_stand((int)$user['id'])): ?>
+    <?php $cu = current_user(); if ($cu && (int)$cu['id'] !== (int)$user['id'] && $user['status'] === 'active'): ?>
+      <a class="btn btn-download" href="<?= url('newmessage', ['id' => $user['id']]) ?>">Nachricht schreiben</a>
+    <?php elseif (!$cu): ?>
+      <a class="btn" href="<?= url('login') ?>">Anmelden, um eine Nachricht zu schreiben</a>
+    <?php endif; ?>
+    <?php if ($cu && ($cu['is_admin'] || $cu['is_moderator']) && (int)$cu['id'] !== (int)$user['id'] && avatar_stand((int)$user['id'])): ?>
       <form method="post" action="<?= url('avatarupload') ?>" onsubmit="return confirm('Profilbild dieses Mitglieds entfernen?')">
         <?= csrf_field() ?><input type="hidden" name="user_id" value="<?= (int)$user['id'] ?>">
         <button class="btn btn-sm" type="submit" name="entfernen" value="1">Profilbild entfernen</button>

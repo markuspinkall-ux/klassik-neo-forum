@@ -39,6 +39,7 @@ if (window.top !== window.self) {
       '#funktionen' => 'Was anders ist', '#apps' => 'Apps', '#gaming' => 'Gaming', '#neuerungen' => 'Neuerungen',
   ] : [];
   $sub = ['home' => 'Übersicht', 'newposts' => 'Neue Beiträge', 'members' => 'Mitglieder', 'search' => 'Suche'];
+  if ($u) { $sub['messages'] = 'Nachrichten'; }
 ?>
 <header class="sitebar">
   <div class="wrap sitebar-inner">
@@ -53,10 +54,16 @@ if (window.top !== window.self) {
     <div class="site-actions">
       <?php if ($u): ?>
         <?php if ($u['is_admin']): ?><a class="btn btn-ghost-light" href="<?= url('acp') ?>">ACP</a><?php endif; ?>
+        <?php $pnNeu = pn_ungelesen((int)$u['id']); ?>
+        <a class="pn-bell" href="<?= url('messages') ?>" aria-label="Nachrichten<?= $pnNeu ? ' – ' . $pnNeu . ' ungelesen' : '' ?>"<?= in_array($page, ['messages', 'message', 'newmessage'], true) ? ' aria-current="page"' : '' ?>>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>
+          <?php if ($pnNeu): ?><span class="pn-count"><?= $pnNeu > 99 ? '99+' : $pnNeu ?></span><?php endif; ?>
+        </a>
         <details class="usermenu">
           <summary><?= avatar($u['username'], 'sm', (int)$u['id']) ?><span class="usermenu-name"><?= e($u['username']) ?></span></summary>
           <div class="usermenu-panel">
             <a href="<?= url('profile', ['id' => $u['id']]) ?>">Mein Profil</a>
+            <a href="<?= url('messages') ?>">Nachrichten</a>
             <a href="<?= url('settings') ?>">Mein Konto</a>
             <form method="post" action="<?= url('logout') ?>"><?= csrf_field() ?><button type="submit">Abmelden</button></form>
           </div>

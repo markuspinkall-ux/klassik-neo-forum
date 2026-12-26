@@ -48,6 +48,33 @@ CREATE TABLE IF NOT EXISTS avatars (
   CONSTRAINT fk_avatars_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- Private Nachrichten: Unterhaltung zwischen zwei Mitgliedern (user_a < user_b)
+CREATE TABLE IF NOT EXISTS pm_conversations (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  user_a INT UNSIGNED NOT NULL,
+  user_b INT UNSIGNED NOT NULL,
+  last_message_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  last_message_id INT UNSIGNED NOT NULL DEFAULT 0,
+  read_a INT UNSIGNED NOT NULL DEFAULT 0, read_b INT UNSIGNED NOT NULL DEFAULT 0,
+  hidden_a INT UNSIGNED NOT NULL DEFAULT 0, hidden_b INT UNSIGNED NOT NULL DEFAULT 0,
+  UNIQUE KEY uq_pm_pair (user_a, user_b),
+  KEY idx_pm_b (user_b),
+  CONSTRAINT fk_pm_a FOREIGN KEY (user_a) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_pm_b FOREIGN KEY (user_b) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS pm_messages (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  conversation_id INT UNSIGNED NOT NULL,
+  sender_id INT UNSIGNED NOT NULL,
+  body MEDIUMTEXT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_pm_conv (conversation_id, id),
+  KEY idx_pm_sender (sender_id, created_at),
+  CONSTRAINT fk_pmm_conv FOREIGN KEY (conversation_id) REFERENCES pm_conversations(id) ON DELETE CASCADE,
+  CONSTRAINT fk_pmm_sender FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- Rechte der Team-Gruppen (Super-Moderatoren, Moderatoren)
 CREATE TABLE IF NOT EXISTS group_permissions (
   group_id INT UNSIGNED NOT NULL,

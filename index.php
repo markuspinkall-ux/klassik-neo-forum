@@ -5,6 +5,7 @@ require __DIR__ . '/app/bootstrap.php';
 require __DIR__ . '/app/controllers/forum.php';
 require __DIR__ . '/app/controllers/account.php';
 require __DIR__ . '/app/controllers/acp.php';
+require __DIR__ . '/app/controllers/messages.php';
 require __DIR__ . '/app/neuerungen_bot.php';
 
 // Neuerungen-Bot: nach dem Ausliefern der Seite, höchstens einmal pro Stunde
@@ -30,6 +31,9 @@ $routes = [
     'activate' => 'page_activate',
     'settings' => 'page_user_settings',
     'avatar' => 'page_avatar',
+    'messages' => 'page_messages',
+    'message' => 'page_message',
+    'newmessage' => 'page_new_message',
     'avatarupload' => 'action_avatar_upload',
     'acp' => 'page_acp',
 ];

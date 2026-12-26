@@ -11,6 +11,7 @@ Geschrieben in reinem PHP 8 mit MySQL/MariaDB, ohne Framework und ohne Composer:
 - Zitieren, Bearbeiten, angepinnte und geschlossene Themen, Seitenblätterung
 - „Neue Beiträge“, Suche, Mitgliederliste, Profile, „Wer ist online?“
 - Profilbilder (Avatare) für alle Mitglieder
+- Private Nachrichten zwischen Mitgliedern (nur die beiden Beteiligten können sie lesen)
 - Neuerungen-Bot: trägt die Neuerungen von Gibeon OS automatisch ins Forum „Ankündigungen“ ein
 
 **Registrierung & Konten**
