@@ -118,12 +118,37 @@ function page_home(): void
                        (SELECT COUNT(*) FROM users WHERE status = "active") AS members')->fetch();
     $newest = q('SELECT id, username FROM users WHERE status = "active" ORDER BY id DESC LIMIT 1')->fetch();
     view('home', [
-        'title' => 'Forenübersicht',
+        'title' => 'Community',
+        'news' => home_announcement(),
         'cats' => load_board_index(),
         'online' => $online,
         'stats' => $stats,
         'newest' => $newest,
     ]);
+}
+
+/** Neueste Ankündigung für den Kasten oben auf der Startseite (Forum des Neuerungen-Bots). */
+function home_announcement(): ?array
+{
+    $forum = function_exists('news_bot_forum') ? news_bot_forum() : null;
+    if (!$forum || !can_view_forum($forum)) {
+        return null;
+    }
+    $t = q('SELECT t.id, t.title, t.created_at, t.reply_count, u.username, p.body
+            FROM threads t JOIN users u ON u.id = t.user_id
+            JOIN posts p ON p.id = (SELECT MIN(id) FROM posts WHERE thread_id = t.id)
+            WHERE t.forum_id = ? ORDER BY t.created_at DESC LIMIT 1', [$forum['id']])->fetch();
+    if (!$t) {
+        return null;
+    }
+    // Kurztext: die Listenpunkte des Beitrags (Bot) oder sonst der Anfang des Textes, ohne BBCode
+    preg_match_all('~\[\*\]([^\n\[]+)~', $t['body'], $m);
+    $text = $m[1] ? implode(' · ', array_map('trim', array_slice($m[1], 0, 3)))
+                  : trim(preg_replace('~\[/?[a-z*]+(=[^\]]*)?\]~i', '', $t['body']));
+    $t['excerpt'] = mb_strimwidth(preg_replace('~\s+~', ' ', $text), 0, 170, '…');
+    // „Neuerungen vom 25.12.2026: Titel“ → als Überschrift reicht der Titel
+    $t['headline'] = preg_replace('~^Neuerungen vom [0-9.]+:\s*~u', '', $t['title']);
+    return $t;
 }
 
 function page_forum(): void
@@ -222,6 +247,19 @@ function validate_post_body(string $body): ?string
 function page_new_thread(): void
 {
     $u = require_login();
+    if (!input_int('forum')) {
+        // „Neues Thema“ auf der Startseite: erst das Forum wählen
+        $ziele = [];
+        foreach (load_board_index() as $cat) {
+            foreach ($cat['forums'] as $f) {
+                if ($f['allow_threads'] && can_post()) {
+                    $ziele[] = $f + ['cat' => $cat['title']];
+                }
+            }
+        }
+        view('pick_forum', ['title' => 'Neues Thema', 'ziele' => $ziele]);
+        return;
+    }
     $forum = get_forum(input_int('forum')) ?? not_found();
     if (!can_view_forum($forum)) {
         forbidden();
