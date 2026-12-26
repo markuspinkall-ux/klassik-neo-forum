@@ -382,7 +382,7 @@ function acp_team(): void
 /* ---------- Einstellungen ---------- */
 function acp_settings(): void
 {
-    $fields = ['board_name', 'board_description', 'allow_registration', 'require_email_verification', 'approval_mode', 'username_min', 'username_max', 'posts_per_page', 'threads_per_page', 'website_url', 'news_bot', 'news_bot_forum', 'news_bot_user'];
+    $fields = ['board_name', 'board_description', 'allow_registration', 'require_email_verification', 'approval_mode', 'username_min', 'username_max', 'posts_per_page', 'threads_per_page', 'website_url', 'brand_name', 'hero_title1', 'hero_title2', 'hero_text', 'news_bot', 'news_bot_forum', 'news_bot_user'];
     if (is_post() && isset($_POST['news_bot_jetzt'])) {
         require_post();
         flash('info', 'Neuerungen-Bot: ' . news_bot_run());
@@ -397,6 +397,8 @@ function acp_settings(): void
                 'news_bot_forum' => (string)max(0, (int)$v),
                 'news_bot_user' => mb_substr(trim($v), 0, 32) ?: 'Markus',
                 'approval_mode' => in_array($v, ['auto', 'manual'], true) ? $v : 'auto',
+                'brand_name', 'hero_title1', 'hero_title2' => mb_substr(trim($v), 0, 80),
+                'hero_text' => mb_substr(trim($v), 0, 300),
                 'website_url' => preg_match('~^(aus|/\S*|https?://\S+)?$~i', trim($v)) ? mb_substr(trim($v), 0, 200) : '',
                 'username_min' => (string)min(20, max(1, (int)$v)),
                 'username_max' => (string)min(32, max(3, (int)$v)),
@@ -412,6 +414,10 @@ function acp_settings(): void
     foreach ($fields as $f) {
         $vals[$f] = setting($f, '');
     }
+    $vals['brand_name'] = setting('brand_name', 'Gibeon OS');
+    $vals['hero_title1'] = setting('hero_title1', 'Fragen stellen.');
+    $vals['hero_title2'] = setting('hero_title2', 'Gemeinsam besser machen.');
+    $vals['hero_text'] = setting('hero_text', 'Hilfe bei der Installation, Ideen für neue Funktionen und alle Neuerungen von Gibeon OS – direkt vom Team.');
     $vals['news_bot'] = setting('news_bot', '1');
     $vals['news_bot_user'] = setting('news_bot_user', 'Markus');
     $vals['news_bot_status'] = setting('news_bot_status', 'Noch nicht gelaufen.');
