@@ -284,7 +284,6 @@ function acp_user(): void
                 ]);
                 if (($pw = (string)($_POST['new_password'] ?? '')) !== '') {
                     q('UPDATE users SET password_hash = ? WHERE id = ?', [password_hash($pw, PASSWORD_DEFAULT), $user['id']]);
-                    api_logout_everywhere((int)$user['id']);
                 }
                 flash('success', 'Benutzer gespeichert.');
                 redirect(acp_url('user', ['id' => $user['id']]));

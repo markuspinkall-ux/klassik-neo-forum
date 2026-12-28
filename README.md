@@ -18,7 +18,6 @@ Geschrieben in reinem PHP 8 mit MySQL/MariaDB, ohne Framework und ohne Composer:
 - Registrierung mit Sicherheitsfrage gegen Bots, optional E-Mail-Bestätigung und/oder Freischaltung durch das Team
 - Anmeldung mit Benutzername oder E-Mail, Passwort-Hashing, CSRF-Schutz, Sperre nach zu vielen Fehlversuchen
 - Konto-Einstellungen mit Passwortänderung und eigenem Benutzertitel (ab einstellbarer Beitragszahl)
-- Schnittstelle für Spiele (`index.php?p=api`): registrieren, einloggen und auf einem Spielserver mitspielen, beschrieben in `app/controllers/api.php`
 
 **Moderation & Ränge**
 - Moderatoren pro Forum, Unterforen erben sie
@@ -59,7 +58,7 @@ install.php            Einmaliger Installer
 app/bootstrap.php      Konfiguration, Session, Datenbank
 app/auth.php           Anmeldung, Rechte, Ränge
 app/bbcode.php         Sichere BBCode-Umwandlung
-app/controllers/       forum.php, account.php, acp.php, api.php
+app/controllers/       forum.php, account.php, acp.php
 app/views/             Vorlagen (Forum und ACP)
 assets/css/style.css   Grundgestaltung mit CSS-Variablen
 assets/js/app.js       Theme-Schalter, Editor, kleine Helfer
