@@ -7,6 +7,75 @@ function safe_back(string $back): string
     return (str_starts_with($back, 'index.php') || str_starts_with($back, '/')) && !str_starts_with($back, '//') ? $back : url();
 }
 
+/** Warum sich dieses Konto gerade nicht anmelden darf, oder null. */
+function account_blocked(array $u): ?string
+{
+    return match (true) {
+        $u['status'] === 'pending_email' => 'Bitte bestätige zuerst deine E-Mail-Adresse über den Link, den wir dir geschickt haben.',
+        $u['status'] === 'pending_admin' => 'Dein Konto wartet noch auf die Freischaltung durch das Team.',
+        $u['status'] === 'banned' || (bool)$u['is_banned'] => 'Dieses Konto ist gesperrt.',
+        default => null,
+    };
+}
+
+function refresh_password_hash(array $u, string $password): void
+{
+    if (password_needs_rehash($u['password_hash'], PASSWORD_DEFAULT)) {
+        q('UPDATE users SET password_hash = ? WHERE id = ?', [password_hash($password, PASSWORD_DEFAULT), $u['id']]);
+    }
+}
+
+/** Prüft die Angaben für ein neues Konto, für die Webseite und für Spiele gleich. */
+function account_errors(string $name, string $email, string $password): array
+{
+    $min = (int)setting('username_min', '3');
+    $max = (int)setting('username_max', '24');
+    $len = mb_strlen($name);
+    $errors = [];
+    if ($len < $min || $len > $max) {
+        $errors[] = "Der Benutzername muss zwischen $min und $max Zeichen lang sein.";
+    } elseif (!preg_match('/^[\p{L}\p{N}_.\- ]+$/u', $name)) {
+        $errors[] = 'Der Benutzername darf nur Buchstaben, Zahlen, Leerzeichen sowie _ . - enthalten.';
+    }
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 190) {
+        $errors[] = 'Bitte gib eine gültige E-Mail-Adresse an.';
+    }
+    if (mb_strlen($password) < 8) {
+        $errors[] = 'Das Passwort muss mindestens 8 Zeichen lang sein.';
+    }
+    if (!$errors) {
+        if (q('SELECT 1 FROM users WHERE username = ?', [$name])->fetchColumn()) {
+            $errors[] = 'Dieser Benutzername ist schon vergeben.';
+        }
+        if (q('SELECT 1 FROM users WHERE email = ?', [$email])->fetchColumn()) {
+            $errors[] = 'Mit dieser E-Mail-Adresse gibt es schon ein Konto.';
+        }
+    }
+    return $errors;
+}
+
+/** Legt ein Konto an und gibt id und status zurück, oder null, wenn jemand im selben Moment schneller war. */
+function create_account(string $name, string $email, string $password): ?array
+{
+    $needEmail = setting('require_email_verification') === '1';
+    $status = $needEmail ? 'pending_email' : (setting('approval_mode', 'auto') === 'manual' ? 'pending_admin' : 'active');
+    $token = $needEmail ? bin2hex(random_bytes(32)) : null;
+    try {
+        q('INSERT INTO users (username, email, password_hash, group_id, status, activation_token) VALUES (?, ?, ?, ?, ?, ?)',
+            [$name, $email, password_hash($password, PASSWORD_DEFAULT), $status === 'active' ? 4 : 5, $status, $token]);
+    } catch (PDOException $e) {
+        if ($e->getCode() !== '23000') {
+            throw $e;
+        }
+        return null;
+    }
+    $id = (int)db()->lastInsertId();
+    if ($needEmail) {
+        send_activation_mail($email, $name, $token);
+    }
+    return ['id' => $id, 'status' => $status];
+}
+
 function page_login(): void
 {
     if (current_user()) {
@@ -26,16 +95,10 @@ function page_login(): void
             $u = q('SELECT u.*, g.is_banned FROM users u JOIN usergroups g ON g.id = u.group_id WHERE u.username = ? OR u.email = ?', [$name, $name])->fetch();
             if (!$u || !password_verify((string)($_POST['password'] ?? ''), $u['password_hash'])) {
                 $errors[] = 'Benutzername oder Passwort ist falsch.';
-            } elseif ($u['status'] === 'pending_email') {
-                $errors[] = 'Bitte bestätige zuerst deine E-Mail-Adresse über den Link, den wir dir geschickt haben.';
-            } elseif ($u['status'] === 'pending_admin') {
-                $errors[] = 'Dein Konto wartet noch auf die Freischaltung durch das Team.';
-            } elseif ($u['status'] === 'banned' || $u['is_banned']) {
-                $errors[] = 'Dieses Konto ist gesperrt.';
+            } elseif (($why = account_blocked($u)) !== null) {
+                $errors[] = $why;
             } else {
-                if (password_needs_rehash($u['password_hash'], PASSWORD_DEFAULT)) {
-                    q('UPDATE users SET password_hash = ? WHERE id = ?', [password_hash((string)$_POST['password'], PASSWORD_DEFAULT), $u['id']]);
-                }
+                refresh_password_hash($u, (string)$_POST['password']);
                 unset($_SESSION['login_tries'], $_SESSION['login_lock']);
                 $_SESSION['last_visit'] = $u['last_active_at'] ?? date('Y-m-d H:i:s');
                 login_user((int)$u['id']);
@@ -72,18 +135,8 @@ function page_register(): void
         require_post(true);
         $pw = (string)($_POST['password'] ?? '');
         $pw2 = (string)($_POST['password2'] ?? '');
-        $len = mb_strlen($f['username']);
-        if ($len < $min || $len > $max) {
-            $errors[] = "Der Benutzername muss zwischen $min und $max Zeichen lang sein.";
-        } elseif (!preg_match('/^[\p{L}\p{N}_.\- ]+$/u', $f['username'])) {
-            $errors[] = 'Der Benutzername darf nur Buchstaben, Zahlen, Leerzeichen sowie _ . - enthalten.';
-        }
-        if (!filter_var($f['email'], FILTER_VALIDATE_EMAIL)) {
-            $errors[] = 'Bitte gib eine gültige E-Mail-Adresse an.';
-        }
-        if (mb_strlen($pw) < 8) {
-            $errors[] = 'Das Passwort muss mindestens 8 Zeichen lang sein.';
-        } elseif ($pw !== $pw2) {
+        $errors = account_errors($f['username'], $f['email'], $pw);
+        if (mb_strlen($pw) >= 8 && $pw !== $pw2) {
             $errors[] = 'Die beiden Passwörter stimmen nicht überein.';
         }
         if (empty($_POST['terms'])) {
@@ -92,26 +145,14 @@ function page_register(): void
         if (!hash_equals((string)($_SESSION['reg_answer'] ?? ''), mb_strtolower(input('human')))) {
             $errors[] = 'Die Sicherheitsfrage wurde falsch beantwortet.';
         }
-        if (!$errors) {
-            if (q('SELECT 1 FROM users WHERE username = ?', [$f['username']])->fetchColumn()) {
-                $errors[] = 'Dieser Benutzername ist schon vergeben.';
-            }
-            if (q('SELECT 1 FROM users WHERE email = ?', [$f['email']])->fetchColumn()) {
-                $errors[] = 'Mit dieser E-Mail-Adresse gibt es schon ein Konto.';
-            }
+        $new = $errors ? null : create_account($f['username'], $f['email'], $pw);
+        if (!$errors && $new === null) {
+            $errors[] = 'Diesen Benutzernamen oder diese E-Mail-Adresse gibt es schon.';
         }
-        if (!$errors) {
-            $needEmail = setting('require_email_verification') === '1';
-            $mode = setting('approval_mode', 'auto');
-            $status = $needEmail ? 'pending_email' : ($mode === 'manual' ? 'pending_admin' : 'active');
-            $group = $status === 'active' ? 4 : 5;
-            $token = $needEmail ? bin2hex(random_bytes(32)) : null;
-            q('INSERT INTO users (username, email, password_hash, group_id, status, activation_token) VALUES (?, ?, ?, ?, ?, ?)',
-                [$f['username'], $f['email'], password_hash($pw, PASSWORD_DEFAULT), $group, $status, $token]);
-            $uid = (int)db()->lastInsertId();
+        if ($new !== null) {
+            $status = $new['status'];
             unset($_SESSION['reg_answer']);
-            if ($needEmail) {
-                send_activation_mail($f['email'], $f['username'], $token);
+            if ($status === 'pending_email') {
                 view('message', ['title' => 'Fast geschafft', 'message' => 'Wir haben dir eine E-Mail mit einem Bestätigungslink an ' . $f['email'] . ' geschickt. Nach der Bestätigung kannst du dich anmelden.']);
                 return;
             }
@@ -119,7 +160,7 @@ function page_register(): void
                 view('message', ['title' => 'Registrierung eingegangen', 'message' => 'Danke! Dein Konto wird vom Team geprüft und dann freigeschaltet.']);
                 return;
             }
-            login_user($uid);
+            login_user($new['id']);
             flash('success', 'Willkommen in der Community, ' . $f['username'] . '!');
             redirect(url());
         }
@@ -185,6 +226,7 @@ function page_user_settings(): void
             }
             if ($new !== '') {
                 q('UPDATE users SET password_hash = ? WHERE id = ?', [password_hash($new, PASSWORD_DEFAULT), $u['id']]);
+                api_logout_everywhere((int)$u['id']);
             }
             flash('success', 'Einstellungen gespeichert.');
             redirect(url('settings'));

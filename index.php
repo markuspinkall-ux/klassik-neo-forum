@@ -6,6 +6,7 @@ require __DIR__ . '/app/controllers/forum.php';
 require __DIR__ . '/app/controllers/account.php';
 require __DIR__ . '/app/controllers/acp.php';
 require __DIR__ . '/app/controllers/messages.php';
+require __DIR__ . '/app/controllers/api.php';
 require __DIR__ . '/app/neuerungen_bot.php';
 
 // Neuerungen-Bot: nach dem Ausliefern der Seite, höchstens einmal pro Stunde
@@ -36,6 +37,7 @@ $routes = [
     'newmessage' => 'page_new_message',
     'avatarupload' => 'action_avatar_upload',
     'acp' => 'page_acp',
+    'api' => 'page_api',
 ];
 
 $page = (string)($_GET['p'] ?? 'home');

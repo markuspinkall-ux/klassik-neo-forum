@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 const APP_ROOT = __DIR__ . '/..';
-const APP_VERSION = '0.7.0';
+const APP_VERSION = '0.8.0';
 
 $configFile = APP_ROOT . '/config.php';
 if (!is_file($configFile)) {
@@ -31,6 +31,9 @@ session_set_cookie_params([
 ini_set('session.gc_maxlifetime', '86400');
 $kandidaten = [__DIR__ . '/storage/sessions', (string)session_save_path(), rtrim(sys_get_temp_dir(), '/') . '/kn-sessions'];
 $GLOBALS['session_ok'] = false;
+if (($_GET['p'] ?? '') === 'api') {
+    $kandidaten = [];   // die Schnittstelle für Spiele kommt ohne Sitzung und Cookie aus
+}
 foreach ($kandidaten as $dir) {
     if ($dir === '') {
         continue;
